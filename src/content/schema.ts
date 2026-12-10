@@ -128,6 +128,8 @@ export interface Project {
   techStack: Tech[]
   switchbacks: Switchback[]
   seo: Seo
+  /** Shown under `next dev` only: left out of production builds entirely. */
+  draft?: boolean
 }
 
 /** What a project card needs. */
