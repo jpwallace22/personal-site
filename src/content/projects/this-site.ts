@@ -31,7 +31,7 @@ export default defineProject({
     <div><Btn variant="contained" label="Repository" url="https://github.com/jpwallace22/personal-site" startIcon="" endIcon="github" /></div>
   `,
   bannerImage: {
-    url: "https://www.datocms-assets.com/85391/1678640621-thissite.png",
+    url: "/images/1678640621-thissite.png",
     alt: "Justin Wallace's personal logo",
     width: 606,
     height: 605,
@@ -40,7 +40,7 @@ export default defineProject({
     {
       title: "NextJS",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115091-next.jpg",
+        url: "/images/1670115091-next.jpg",
         alt: "",
         width: 629,
         height: 629,
@@ -49,7 +49,7 @@ export default defineProject({
     {
       title: "React",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1668918463-react.svg",
+        url: "/images/1668918463-react.svg",
         alt: "React Logo",
         width: 3454,
         height: 3059,
@@ -58,7 +58,7 @@ export default defineProject({
     {
       title: "Typescript",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115061-typescript.svg",
+        url: "/images/1670115061-typescript.svg",
         alt: "",
         width: 2500,
         height: 2500,
@@ -67,7 +67,7 @@ export default defineProject({
     {
       title: "Tailwind",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1686280578-tailwind_css_logo-svg.png",
+        url: "/images/1686280578-tailwind_css_logo-svg.png",
         alt: "",
         width: 2048,
         height: 2048,
@@ -76,7 +76,7 @@ export default defineProject({
     {
       title: "DatoCMS",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115206-dato.svg",
+        url: "/images/1670115206-dato.svg",
         alt: "",
         width: 94,
         height: 95,
@@ -85,7 +85,7 @@ export default defineProject({
     {
       title: "GraphQL",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115005-graphql.svg",
+        url: "/images/1670115005-graphql.svg",
         alt: "",
         width: 456,
         height: 512,
@@ -97,7 +97,7 @@ export default defineProject({
       heading: "Light mode style tile",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1668973094-thissite-3.webp",
+        url: "/images/1668973094-thissite-3.webp",
         alt: "Light colored style tile for this site",
         width: 1387,
         height: 897,
@@ -113,7 +113,7 @@ export default defineProject({
       heading: "Dark style (the new default)",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1668973089-thissite-2.webp",
+        url: "/images/1668973089-thissite-2.webp",
         alt: "Style tile for this site",
         width: 1386,
         height: 900,
@@ -127,7 +127,7 @@ export default defineProject({
       heading: "Unit Testing with Jest",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1687140620-ezgif-com-video-to-gif-4.gif",
+        url: "/images/1687140620-ezgif-com-video-to-gif-4.gif",
         alt: "",
         width: 600,
         height: 433,
@@ -141,7 +141,7 @@ export default defineProject({
       heading: "Performance matters",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1687402261-lighthouse.png",
+        url: "/images/1687402261-lighthouse.png",
         alt: "",
         width: 825,
         height: 453,
@@ -159,7 +159,7 @@ export default defineProject({
     description:
       "The inner workings of this site and why it is highlighted in my portfolio. This site is made with the latest frameworks, technologies, and tooling. ",
     image: {
-      url: "https://www.datocms-assets.com/85391/1668973094-thissite-3.webp",
+      url: "/images/1668973094-thissite-3.webp",
       alt: "Light colored style tile for this site",
       width: 1387,
       height: 897,

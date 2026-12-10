@@ -7,16 +7,6 @@ const config = {
   pageExtensions: ["ts", "tsx", "mdx"],
   reactCompiler: true,
   reactStrictMode: true,
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "www.datocms-assets.com",
-        port: "",
-        pathname: "**/*",
-      },
-    ],
-  },
   redirects: async () => [
     {
       source: "/resume",

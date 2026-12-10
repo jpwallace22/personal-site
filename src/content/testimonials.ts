@@ -8,7 +8,7 @@ export const testimonials: Testimonial[] = [
       role: "Sr Engineering Manager",
       website: "https://www.linkedin.com/in/esthercuan/",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1727391719-1666986709782.jpg",
+        url: "/images/1727391719-1666986709782.jpg",
         alt: "",
         width: 512,
         height: 512,
@@ -16,7 +16,7 @@ export const testimonials: Testimonial[] = [
       company: {
         name: "NVIDIA",
         logo: {
-          url: "https://www.datocms-assets.com/85391/1727393069-nvidia-logo-horz-edited.png",
+          url: "/images/1727393069-nvidia-logo-horz-edited.png",
           alt: "",
           width: 1094,
           height: 206,
@@ -36,7 +36,7 @@ export const testimonials: Testimonial[] = [
       role: "Frontend Software Engineer",
       website: "https://www.linkedin.com/in/daniel-slovinsky",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1672182695-1629380522516.jpeg",
+        url: "/images/1672182695-1629380522516.jpeg",
         alt: "",
         width: 800,
         height: 800,
@@ -44,7 +44,7 @@ export const testimonials: Testimonial[] = [
       company: {
         name: "Alchemy",
         logo: {
-          url: "https://www.datocms-assets.com/85391/1709003066-7953323.png",
+          url: "/images/1709003066-7953323.png",
           alt: "",
           width: 256,
           height: 256,
@@ -63,7 +63,7 @@ export const testimonials: Testimonial[] = [
       role: "Senior Product Designer",
       website: "https://www.bhamps.com",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1709003890-1680895176133.jpg",
+        url: "/images/1709003890-1680895176133.jpg",
         alt: "",
         width: 800,
         height: 800,
@@ -71,7 +71,7 @@ export const testimonials: Testimonial[] = [
       company: {
         name: "Webstacks",
         logo: {
-          url: "https://www.datocms-assets.com/85391/1709400500-stacks.svg",
+          url: "/images/1709400500-stacks.svg",
           alt: "",
           width: 149,
           height: 20,
@@ -91,7 +91,7 @@ export const testimonials: Testimonial[] = [
       role: "Senior Manager Web Strategy",
       website: "https://www.linkedin.com/in/amie-guidry-b01357b/",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1686772594-1575939510822.jpg",
+        url: "/images/1686772594-1575939510822.jpg",
         alt: "",
         width: 500,
         height: 500,
@@ -99,7 +99,7 @@ export const testimonials: Testimonial[] = [
       company: {
         name: "OctoAI",
         logo: {
-          url: "https://www.datocms-assets.com/85391/1709399321-1704222289-octoai_logo_light.svg",
+          url: "/images/1709399321-1704222289-octoai_logo_light.svg",
           alt: "",
           width: 1295,
           height: 336,
@@ -119,7 +119,7 @@ export const testimonials: Testimonial[] = [
       role: "Frontend Engineer",
       website: "https://chailandau.com/",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1686781368-1600129138327.jpg",
+        url: "/images/1686781368-1600129138327.jpg",
         alt: "",
         width: 800,
         height: 800,
@@ -127,7 +127,7 @@ export const testimonials: Testimonial[] = [
       company: {
         name: "OctoAI",
         logo: {
-          url: "https://www.datocms-assets.com/85391/1709399321-1704222289-octoai_logo_light.svg",
+          url: "/images/1709399321-1704222289-octoai_logo_light.svg",
           alt: "",
           width: 1295,
           height: 336,
@@ -147,7 +147,7 @@ export const testimonials: Testimonial[] = [
       role: "Software Engineer",
       website: "https://www.linkedin.com/in/joe-desoto/",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1686780946-1517616622136.jpg",
+        url: "/images/1686780946-1517616622136.jpg",
         alt: "",
         width: 450,
         height: 450,
@@ -155,7 +155,7 @@ export const testimonials: Testimonial[] = [
       company: {
         name: "Kaplan Early Learning",
         logo: {
-          url: "https://www.datocms-assets.com/85391/1709003693-download-2.png",
+          url: "/images/1709003693-download-2.png",
           alt: "",
           width: 225,
           height: 225,
@@ -174,7 +174,7 @@ export const testimonials: Testimonial[] = [
       role: "Sr. Product Designer",
       website: "https://www.linkedin.com/in/laurensorge",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1686780798-1655881122807.jpg",
+        url: "/images/1686780798-1655881122807.jpg",
         alt: "",
         width: 800,
         height: 800,
@@ -182,7 +182,7 @@ export const testimonials: Testimonial[] = [
       company: {
         name: "Webstacks",
         logo: {
-          url: "https://www.datocms-assets.com/85391/1709400500-stacks.svg",
+          url: "/images/1709400500-stacks.svg",
           alt: "",
           width: 149,
           height: 20,

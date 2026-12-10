@@ -18,7 +18,7 @@ export const featureCards: FeatureCard[] = [
   {
     heading: "Started with living in a van",
     image: {
-      url: "https://www.datocms-assets.com/85391/1681696294-aac.png",
+      url: "/images/1681696294-aac.png",
       alt: "",
       width: 1201,
       height: 1201,
@@ -30,7 +30,7 @@ export const featureCards: FeatureCard[] = [
   {
     heading: "Problem solving on the wall 🧗🏼",
     image: {
-      url: "https://www.datocms-assets.com/85391/1687393191-climbing-1.png",
+      url: "/images/1687393191-climbing-1.png",
       alt: "Justin Wallace rock climbing in Red Rock Nevanda",
       width: 639,
       height: 710,
@@ -42,7 +42,7 @@ export const featureCards: FeatureCard[] = [
   {
     heading: "From mountains to the sea",
     image: {
-      url: "https://www.datocms-assets.com/85391/1687393264-surfing-1.png",
+      url: "/images/1687393264-surfing-1.png",
       alt: "",
       width: 700,
       height: 811,
@@ -56,7 +56,7 @@ export const featureCards: FeatureCard[] = [
   {
     heading: "Just being kinda goofy",
     image: {
-      url: "https://www.datocms-assets.com/85391/1687393340-surfing-2.png",
+      url: "/images/1687393340-surfing-2.png",
       alt: "",
       width: 700,
       height: 618,
@@ -68,7 +68,7 @@ export const featureCards: FeatureCard[] = [
   {
     heading: "Husband and dog dad",
     image: {
-      url: "https://www.datocms-assets.com/85391/1681701894-husband.png",
+      url: "/images/1681701894-husband.png",
       alt: "",
       width: 674,
       height: 904,

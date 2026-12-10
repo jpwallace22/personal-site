@@ -22,7 +22,7 @@ const BlogIndex = () => (
       bgColor="purple-900"
       designAccent="md"
       image={{
-        url: "https://www.datocms-assets.com/85391/1668971669-reactworkflow-1.webp",
+        url: "/images/1668971669-reactworkflow-1.webp",
         alt: "React Icon over the Mac Terminal",
         width: 700,
         height: 700,

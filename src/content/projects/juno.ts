@@ -84,7 +84,7 @@ export default defineProject({
     {
       title: "Typescript",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115061-typescript.svg",
+        url: "/images/1670115061-typescript.svg",
         alt: "",
         width: 2500,
         height: 2500,

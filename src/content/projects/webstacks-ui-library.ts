@@ -27,7 +27,7 @@ export default defineProject({
     - Built with developer experience and development speed as the two main priorities to ensure we could pass it off to contractors and not have to worry about ramp time.&#x20;
   `,
   bannerImage: {
-    url: "https://www.datocms-assets.com/85391/1668970289-webstacks-1.webp",
+    url: "/images/1668970289-webstacks-1.webp",
     alt: "A computer screen with showing different aspects of web design",
     width: 650,
     height: 650,
@@ -36,7 +36,7 @@ export default defineProject({
     {
       title: "Typescript",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115061-typescript.svg",
+        url: "/images/1670115061-typescript.svg",
         alt: "",
         width: 2500,
         height: 2500,
@@ -45,7 +45,7 @@ export default defineProject({
     {
       title: "MUI",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115095-mui.png",
+        url: "/images/1670115095-mui.png",
         alt: "",
         width: 820,
         height: 820,
@@ -54,7 +54,7 @@ export default defineProject({
     {
       title: "Styled Components",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115103-styledcomponents.png",
+        url: "/images/1670115103-styledcomponents.png",
         alt: "",
         width: 225,
         height: 225,
@@ -63,7 +63,7 @@ export default defineProject({
     {
       title: "Storybook",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115063-storybook.svg",
+        url: "/images/1670115063-storybook.svg",
         alt: "",
         width: 19,
         height: 23,
@@ -72,7 +72,7 @@ export default defineProject({
     {
       title: "Jest",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1675826052-jest-js-icon.png",
+        url: "/images/1675826052-jest-js-icon.png",
         alt: "",
         width: 512,
         height: 512,
@@ -84,7 +84,7 @@ export default defineProject({
       heading: "Atomic design principles (Colors)",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1668970537-webstacks-2.gif",
+        url: "/images/1668970537-webstacks-2.gif",
         alt: "Gif showing the UI library storybook",
         width: 800,
         height: 426,
@@ -100,7 +100,7 @@ export default defineProject({
       heading: "Typography atom",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1668970564-webstacks-4.webp",
+        url: "/images/1668970564-webstacks-4.webp",
         alt: "Gif showing the UI library storybook",
         width: 800,
         height: 427,
@@ -114,7 +114,7 @@ export default defineProject({
       heading: "Circular progress indicator",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1668970549-webstacks-3.gif",
+        url: "/images/1668970549-webstacks-3.gif",
         alt: "Gif showing the UI library storybook",
         width: 800,
         height: 426,
@@ -128,7 +128,7 @@ export default defineProject({
       heading: "Test Driven Development",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1675826357-screen-shot-2023-02-07-at-7-18-33-pm.png",
+        url: "/images/1675826357-screen-shot-2023-02-07-at-7-18-33-pm.png",
         alt: "Passing unit tests",
         width: 1234,
         height: 646,
@@ -144,7 +144,7 @@ export default defineProject({
     description:
       "Showcasing my roles and responsibilities in the production of the Webstacks internal UI library, as well as some of its features. ",
     image: {
-      url: "https://www.datocms-assets.com/85391/1668970289-webstacks-1.webp",
+      url: "/images/1668970289-webstacks-1.webp",
       alt: "A computer screen with showing different aspects of web design",
       width: 650,
       height: 650,

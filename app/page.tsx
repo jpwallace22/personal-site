@@ -20,7 +20,7 @@ const Home = () => (
       bgColor="purple-400"
       designAccent="dots"
       image={{
-        url: "https://www.datocms-assets.com/85391/1687393096-headshot-lobster-website.png",
+        url: "/images/1687393096-headshot-lobster-website.png",
         alt: "A headshot of Justin Wallace wearing a cool shirt with lobsters on it",
         width: 700,
         height: 821,

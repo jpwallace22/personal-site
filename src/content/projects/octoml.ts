@@ -33,7 +33,7 @@ export default defineProject({
     - Includes full documentation for use of components created with Storybook.
   `,
   bannerImage: {
-    url: "https://www.datocms-assets.com/85391/1668970974-octoml-1.png",
+    url: "/images/1668970974-octoml-1.png",
     alt: "UI of OctoML",
     width: 800,
     height: 814,
@@ -42,7 +42,7 @@ export default defineProject({
     {
       title: "Gatsby",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115002-gatsby.svg",
+        url: "/images/1670115002-gatsby.svg",
         alt: "",
         width: 256,
         height: 256,
@@ -51,7 +51,7 @@ export default defineProject({
     {
       title: "React",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1668918463-react.svg",
+        url: "/images/1668918463-react.svg",
         alt: "React Logo",
         width: 3454,
         height: 3059,
@@ -60,7 +60,7 @@ export default defineProject({
     {
       title: "Typescript",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115061-typescript.svg",
+        url: "/images/1670115061-typescript.svg",
         alt: "",
         width: 2500,
         height: 2500,
@@ -69,7 +69,7 @@ export default defineProject({
     {
       title: "Styled Components",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115103-styledcomponents.png",
+        url: "/images/1670115103-styledcomponents.png",
         alt: "",
         width: 225,
         height: 225,
@@ -78,7 +78,7 @@ export default defineProject({
     {
       title: "DatoCMS",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115206-dato.svg",
+        url: "/images/1670115206-dato.svg",
         alt: "",
         width: 94,
         height: 95,
@@ -87,7 +87,7 @@ export default defineProject({
     {
       title: "GraphQL",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115005-graphql.svg",
+        url: "/images/1670115005-graphql.svg",
         alt: "",
         width: 456,
         height: 512,
@@ -99,7 +99,7 @@ export default defineProject({
       heading: "Animated Homepage",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1669503945-homepage.gif",
+        url: "/images/1669503945-homepage.gif",
         alt: "",
         width: 600,
         height: 382,
@@ -113,7 +113,7 @@ export default defineProject({
       heading: " Conversion panel and footer",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1669503961-footer.gif",
+        url: "/images/1669503961-footer.gif",
         alt: "",
         width: 600,
         height: 383,
@@ -129,7 +129,7 @@ export default defineProject({
       heading: "Featured grid component",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1669503955-feature-grid.gif",
+        url: "/images/1669503955-feature-grid.gif",
         alt: "A demonstration of the OctoML feature grid component",
         width: 600,
         height: 383,
@@ -145,7 +145,7 @@ export default defineProject({
       heading: "The Global Navbar",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1669503966-nav.gif",
+        url: "/images/1669503966-nav.gif",
         alt: "",
         width: 600,
         height: 383,
@@ -161,7 +161,7 @@ export default defineProject({
     description:
       "With OctoML i was responsible for peer and junior code reviews, sprint planning, UX design review, and much much more. ",
     image: {
-      url: "https://www.datocms-assets.com/85391/1668971482-octoml-2.png",
+      url: "/images/1668971482-octoml-2.png",
       alt: "The homepage of OctoML",
       width: 1386,
       height: 909,
