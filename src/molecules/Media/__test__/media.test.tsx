@@ -91,6 +91,14 @@ describe("Media", () => {
     afterEach(() => {
       // @ts-expect-error -- jsdom has none; restore that.
       delete window.IntersectionObserver
+    })
+
+    it("autoplays even when reduced motion is requested, like a GIF", () => {
+      window.matchMedia = jest.fn(() => ({ matches: true })) as unknown as typeof window.matchMedia
+      render(<Media {...video} />)
+      act(() => trigger(true))
+      expect(play).toHaveBeenCalledTimes(1)
+      expect(getVideo()).not.toHaveAttribute("controls")
       // @ts-expect-error -- jsdom has none; restore that.
       delete window.matchMedia
     })
@@ -110,19 +118,6 @@ describe("Media", () => {
       render(<Media {...video} active={false} />)
       act(() => trigger(true))
       expect(play).not.toHaveBeenCalled()
-    })
-
-    it("never autoplays with reduced motion, and shows controls", () => {
-      window.matchMedia = jest.fn(() => ({
-        matches: true,
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-      })) as unknown as typeof window.matchMedia
-
-      render(<Media {...video} />)
-      act(() => trigger(true))
-      expect(play).not.toHaveBeenCalled()
-      expect(getVideo()).toHaveAttribute("controls")
     })
   })
 })

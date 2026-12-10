@@ -1,18 +1,6 @@
 "use client"
 
-import { type FC, useEffect, useRef, useState, useSyncExternalStore } from "react"
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
-
-const subscribeToReducedMotion = (onChange: () => void) => {
-  if (typeof window.matchMedia !== "function") return () => {}
-  const query = window.matchMedia(REDUCED_MOTION)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
-
-const prefersReducedMotion = () =>
-  typeof window.matchMedia === "function" && window.matchMedia(REDUCED_MOTION).matches
+import { type FC, useEffect, useRef, useState } from "react"
 
 export interface LoopingVideoProps {
   src: string
@@ -31,8 +19,7 @@ export interface LoopingVideoProps {
  * A video that behaves like a GIF: muted, looping, inline, no controls.
  *
  * It downloads nothing until it is on screen, plays only while visible, and
- * pauses when scrolled away. With reduced motion requested it does not play
- * on its own and shows controls so it can still be started deliberately.
+ * pauses when scrolled away. Like a GIF, it always autoplays.
  */
 const LoopingVideo: FC<LoopingVideoProps> = ({
   src,
@@ -45,11 +32,6 @@ const LoopingVideo: FC<LoopingVideoProps> = ({
 }) => {
   const ref = useRef<HTMLVideoElement>(null)
   const [inView, setInView] = useState(false)
-  const reducedMotion = useSyncExternalStore(
-    subscribeToReducedMotion,
-    prefersReducedMotion,
-    () => false
-  )
 
   useEffect(() => {
     const video = ref.current
@@ -64,7 +46,7 @@ const LoopingVideo: FC<LoopingVideoProps> = ({
   useEffect(() => {
     const video = ref.current
     if (!video) return
-    if (inView && active && !reducedMotion) {
+    if (inView && active) {
       // Browsers only autoplay muted video; set it as a property to be sure.
       video.muted = true
       // play() rejects if interrupted by a pause or blocked by the browser
@@ -73,9 +55,7 @@ const LoopingVideo: FC<LoopingVideoProps> = ({
     } else {
       video.pause()
     }
-  }, [inView, active, reducedMotion])
-
-  const decorative = !label && !reducedMotion
+  }, [inView, active])
 
   return (
     <video
@@ -89,9 +69,8 @@ const LoopingVideo: FC<LoopingVideoProps> = ({
       loop
       playsInline
       preload="none"
-      controls={reducedMotion}
       aria-label={label || undefined}
-      aria-hidden={decorative || undefined}
+      aria-hidden={!label || undefined}
     />
   )
 }
