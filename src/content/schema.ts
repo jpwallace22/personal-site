@@ -24,10 +24,13 @@ export const mdx = (strings: TemplateStringsArray, ...values: unknown[]) => {
 }
 
 export interface Image {
+  /** An image, or an .mp4/.webm that plays like a GIF (muted, looping). */
   url: string
   alt: string
   width: number
   height: number
+  /** Still frame for a video, shown until it plays. */
+  poster?: string
 }
 
 export interface Seo {

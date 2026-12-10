@@ -2,9 +2,9 @@
 
 import { ComponentPropsWithoutRef, createRef, FC, type ReactNode } from "react"
 import { cva } from "class-variance-authority"
-import Image from "next/image"
 import { twMerge } from "tailwind-merge"
 import Circle from "@molecules/Circle"
+import Media, { mediaSize } from "@molecules/Media"
 import { separateSwitchbacks } from "@components/ScrollingSwitchback/utils/separateSwitchbacks"
 import { useIntersection } from "@utils/hooks/useIntersectionObserver"
 import type { Switchback } from "src/content/schema"
@@ -49,13 +49,14 @@ const ScrollingSwitchback: FC<ScrollingSwitchbackProps> = ({
         {images.map(
           ({ image }, i) =>
             image && (
-              <Image
+              <Media
                 key={i}
                 src={image.url}
-                width={500}
-                height={200}
+                {...mediaSize(image, 500, 200)}
                 alt={image.alt || ""}
+                poster={image.poster}
                 loading="eager"
+                active={i === activeIndex}
                 className={twMerge(imageStyles({ active: i === activeIndex }))}
               />
             )

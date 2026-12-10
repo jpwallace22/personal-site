@@ -99,7 +99,8 @@ export default defineProject({
       heading: "Animated Homepage",
       headingAs: "h3",
       image: {
-        url: "/images/1669503945-homepage.gif",
+        url: "/videos/1669503945-homepage.mp4",
+        poster: "/videos/1669503945-homepage.jpg",
         alt: "",
         width: 600,
         height: 382,
@@ -113,10 +114,11 @@ export default defineProject({
       heading: " Conversion panel and footer",
       headingAs: "h3",
       image: {
-        url: "/images/1669503961-footer.gif",
+        url: "/videos/1669503961-footer.mp4",
+        poster: "/videos/1669503961-footer.jpg",
         alt: "",
         width: 600,
-        height: 383,
+        height: 382,
       },
       bgColor: "",
       body: mdx`
@@ -129,10 +131,11 @@ export default defineProject({
       heading: "Featured grid component",
       headingAs: "h3",
       image: {
-        url: "/images/1669503955-feature-grid.gif",
+        url: "/videos/1669503955-feature-grid.mp4",
+        poster: "/videos/1669503955-feature-grid.jpg",
         alt: "A demonstration of the OctoML feature grid component",
         width: 600,
-        height: 383,
+        height: 382,
       },
       bgColor: "",
       body: mdx`
@@ -145,10 +148,11 @@ export default defineProject({
       heading: "The Global Navbar",
       headingAs: "h3",
       image: {
-        url: "/images/1669503966-nav.gif",
+        url: "/videos/1669503966-nav.mp4",
+        poster: "/videos/1669503966-nav.jpg",
         alt: "",
         width: 600,
-        height: 383,
+        height: 382,
       },
       bgColor: "",
       body: mdx`

@@ -127,10 +127,11 @@ export default defineProject({
       heading: "Unit Testing with Jest",
       headingAs: "h3",
       image: {
-        url: "/images/1687140620-ezgif-com-video-to-gif-4.gif",
+        url: "/videos/1687140620-ezgif-com-video-to-gif-4.mp4",
+        poster: "/videos/1687140620-ezgif-com-video-to-gif-4.jpg",
         alt: "",
         width: 600,
-        height: 433,
+        height: 432,
       },
       bgColor: "",
       body: mdx`

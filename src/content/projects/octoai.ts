@@ -87,10 +87,12 @@ export default defineProject({
       heading: "Media Gen",
       headingAs: "h3",
       image: {
-        url: "/images/1715533915-screenrecording2024-05-12at10-01-57am-ezgif-com-video-to-gif-converter-1.gif",
+        url: "/videos/1715533915-screenrecording2024-05-12at10-01-57am-ezgif-com-video-to-gif-converter-1.mp4",
+        poster:
+          "/videos/1715533915-screenrecording2024-05-12at10-01-57am-ezgif-com-video-to-gif-converter-1.jpg",
         alt: "",
         width: 800,
-        height: 469,
+        height: 468,
       },
       bgColor: "",
       body: mdx`
@@ -109,7 +111,9 @@ export default defineProject({
       heading: "Text Gen",
       headingAs: "h3",
       image: {
-        url: "/images/1717859616-screenrecording2024-06-08at8-05-47am-ezgif-com-video-to-gif-converter.gif",
+        url: "/videos/1717859616-screenrecording2024-06-08at8-05-47am-ezgif-com-video-to-gif-converter.mp4",
+        poster:
+          "/videos/1717859616-screenrecording2024-06-08at8-05-47am-ezgif-com-video-to-gif-converter.jpg",
         alt: "demo of the OctoAI text generation",
         width: 800,
         height: 446,
@@ -125,7 +129,9 @@ export default defineProject({
       heading: "Asset Library",
       headingAs: "h3",
       image: {
-        url: "/images/1717860338-screenrecording2024-06-08at8-21-44am-ezgif-com-video-to-gif-converter.gif",
+        url: "/videos/1717860338-screenrecording2024-06-08at8-21-44am-ezgif-com-video-to-gif-converter.mp4",
+        poster:
+          "/videos/1717860338-screenrecording2024-06-08at8-21-44am-ezgif-com-video-to-gif-converter.jpg",
         alt: "A demo of the OctoAI asset library",
         width: 800,
         height: 446,

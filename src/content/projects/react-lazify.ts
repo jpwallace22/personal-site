@@ -79,7 +79,8 @@ export default defineProject({
       heading: "Basic functionality",
       headingAs: "h3",
       image: {
-        url: "/images/1673670376-demo.gif",
+        url: "/videos/1673670376-demo.mp4",
+        poster: "/videos/1673670376-demo.jpg",
         alt: "A gif showing the basic function of React Lazify",
         width: 800,
         height: 450,
@@ -99,7 +100,8 @@ export default defineProject({
       heading: "Works from the JSX too!",
       headingAs: "h3",
       image: {
-        url: "/images/1679542520-jsx_demo.gif",
+        url: "/videos/1679542520-jsx_demo.mp4",
+        poster: "/videos/1679542520-jsx_demo.jpg",
         alt: "A demonstration of the React Lazify extension working within the JSX return",
         width: 800,
         height: 514,

@@ -86,10 +86,11 @@ export default defineProject({
       heading: "Built as an NPM package",
       headingAs: "h3",
       image: {
-        url: "/images/1688314710-solana-slider.gif",
+        url: "/videos/1688314710-solana-slider.mp4",
+        poster: "/videos/1688314710-solana-slider.jpg",
         alt: "Storybook display of the Solana slider component",
         width: 800,
-        height: 559,
+        height: 558,
       },
       bgColor: "",
       body: mdx`
@@ -102,10 +103,11 @@ export default defineProject({
       heading: "Strongly typed",
       headingAs: "h3",
       image: {
-        url: "/images/1688315655-solana-qhote.gif",
+        url: "/videos/1688315655-solana-qhote.mp4",
+        poster: "/videos/1688315655-solana-qhote.jpg",
         alt: "",
         width: 800,
-        height: 559,
+        height: 558,
       },
       bgColor: "",
       body: mdx`
@@ -118,10 +120,11 @@ export default defineProject({
       heading: "Gradients, glows, and animations, oh my! ",
       headingAs: "h3",
       image: {
-        url: "/images/1688330750-solana-stats.gif",
+        url: "/videos/1688330750-solana-stats.mp4",
+        poster: "/videos/1688330750-solana-stats.jpg",
         alt: "",
         width: 800,
-        height: 559,
+        height: 558,
       },
       bgColor: "",
       body: mdx`
@@ -132,10 +135,11 @@ export default defineProject({
       heading: "A unique approach to Icons",
       headingAs: "h3",
       image: {
-        url: "/images/1688331352-solana-cicons.gif",
+        url: "/videos/1688331352-solana-cicons.mp4",
+        poster: "/videos/1688331352-solana-cicons.jpg",
         alt: "",
         width: 800,
-        height: 559,
+        height: 558,
       },
       bgColor: "",
       body: mdx`

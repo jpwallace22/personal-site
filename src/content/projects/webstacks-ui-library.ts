@@ -84,7 +84,8 @@ export default defineProject({
       heading: "Atomic design principles (Colors)",
       headingAs: "h3",
       image: {
-        url: "/images/1668970537-webstacks-2.gif",
+        url: "/videos/1668970537-webstacks-2.mp4",
+        poster: "/videos/1668970537-webstacks-2.jpg",
         alt: "Gif showing the UI library storybook",
         width: 800,
         height: 426,
@@ -114,7 +115,8 @@ export default defineProject({
       heading: "Circular progress indicator",
       headingAs: "h3",
       image: {
-        url: "/images/1668970549-webstacks-3.gif",
+        url: "/videos/1668970549-webstacks-3.mp4",
+        poster: "/videos/1668970549-webstacks-3.jpg",
         alt: "Gif showing the UI library storybook",
         width: 800,
         height: 426,
