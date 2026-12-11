@@ -1,6 +1,6 @@
 "use client"
 import React, { useEffect, useRef, useState } from "react"
-import { motion, useScroll, useSpring, useTransform } from "framer-motion"
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
 import { twMerge } from "tailwind-merge"
 
 export const TracingBeam = ({
@@ -17,6 +17,11 @@ export const TracingBeam = ({
     offset: ["start start", "end start"],
   })
   const [svgHeight, setSvgHeight] = useState(0)
+  // Whether the reader has scrolled into the section. Kept in state so the dot
+  // re-renders when it flips; setState with an unchanged value is a no-op, so
+  // this doesn't re-render on every scroll frame.
+  const [started, setStarted] = useState(false)
+  useMotionValueEvent(scrollYProgress, "change", (progress) => setStarted(progress > 0))
 
   useEffect(() => {
     if (contentRef.current) {
@@ -42,7 +47,7 @@ export const TracingBeam = ({
             delay: 0.5,
           }}
           animate={{
-            boxShadow: scrollYProgress.get() > 0 ? "none" : "rgba(0, 0, 0, 0.24) 0px 3px 8px",
+            boxShadow: started ? "none" : "rgba(0, 0, 0, 0.24) 0px 3px 8px",
           }}
           className="ml-[27px] flex h-4 w-4 items-center justify-center rounded-full border border-gray-200 shadow-sm"
         >
@@ -52,8 +57,8 @@ export const TracingBeam = ({
               delay: 0.5,
             }}
             animate={{
-              backgroundColor: scrollYProgress.get() > 0 ? "white" : "var(--primary-500)",
-              borderColor: scrollYProgress.get() > 0 ? "white" : "var(--primary-600)",
+              backgroundColor: started ? "white" : "var(--primary-500)",
+              borderColor: started ? "white" : "var(--primary-600)",
             }}
             className="border-neutral-300 bg-white  h-2 w-2 rounded-full border"
           />
