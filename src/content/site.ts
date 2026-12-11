@@ -16,6 +16,13 @@ export const AUTHOR_NAME = "Justin Wallace"
 export const siteUrl = (path = "") => `${SITE_URL}${path}`
 
 /**
+ * Makes a site-relative asset path (e.g. /images/foo.png) absolute, for
+ * places that need a full URL but that Next.js does not resolve against
+ * metadataBase, such as structured data. Anything else is returned as is.
+ */
+export const absoluteUrl = (url: string) => (url.startsWith("/") ? siteUrl(url) : url)
+
+/**
  * Justin's profiles elsewhere. Rendered by the social icon rows and emitted as
  * `sameAs` in the Person structured data, so both stay in step.
  */
@@ -28,7 +35,7 @@ export const socialProfiles = [
 
 /** The logo used in the nav and footer. */
 export const favicon: Image = {
-  url: "https://www.datocms-assets.com/85391/1668972867-thissite-1.svg",
+  url: "/images/1668972867-thissite-1.svg",
   alt: "Personal logo of Justin Wallace",
   width: 55,
   height: 46,
@@ -58,7 +65,7 @@ export const companies: Company[] = [
   {
     name: "NVIDIA",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1727393069-nvidia-logo-horz-edited.png",
+      url: "/images/1727393069-nvidia-logo-horz-edited.png",
       alt: "",
       width: 1094,
       height: 206,
@@ -69,7 +76,7 @@ export const companies: Company[] = [
   {
     name: "Trustmachines",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709401067-trustmachinesdark_wuwbsi.avif",
+      url: "/images/1709401067-trustmachinesdark_wuwbsi.avif",
       alt: "",
       width: 1920,
       height: 339,
@@ -80,7 +87,7 @@ export const companies: Company[] = [
   {
     name: "Justworks",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709400829-justworks-onlight-logo.svg",
+      url: "/images/1709400829-justworks-onlight-logo.svg",
       alt: "",
       width: 350,
       height: 65,
@@ -91,7 +98,7 @@ export const companies: Company[] = [
   {
     name: "Mutiny",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709400689-mutiny-onlight-logo.svg",
+      url: "/images/1709400689-mutiny-onlight-logo.svg",
       alt: "",
       width: 160,
       height: 52,
@@ -102,7 +109,7 @@ export const companies: Company[] = [
   {
     name: "Freshworks",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709400735-freshworks-logo-ondark.svg",
+      url: "/images/1709400735-freshworks-logo-ondark.svg",
       alt: "",
       width: 321,
       height: 65,
@@ -113,7 +120,7 @@ export const companies: Company[] = [
   {
     name: "Solana",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709400792-solana_logo_svg.webp",
+      url: "/images/1709400792-solana_logo_svg.webp",
       alt: "",
       width: 1366,
       height: 221,
@@ -124,7 +131,7 @@ export const companies: Company[] = [
   {
     name: "Snowflake",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709400650-snowflake-onlight-logo.svg",
+      url: "/images/1709400650-snowflake-onlight-logo.svg",
       alt: "",
       width: 142,
       height: 34,
@@ -135,7 +142,7 @@ export const companies: Company[] = [
   {
     name: "PHS",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709400565-presbyterian-logo-red.svg",
+      url: "/images/1709400565-presbyterian-logo-red.svg",
       alt: "",
       width: 225,
       height: 25,
@@ -146,7 +153,7 @@ export const companies: Company[] = [
   {
     name: "Calendly",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709400525-calandly.svg",
+      url: "/images/1709400525-calandly.svg",
       alt: "",
       width: 1580,
       height: 381,
@@ -157,7 +164,7 @@ export const companies: Company[] = [
   {
     name: "Webstacks",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709400500-stacks.svg",
+      url: "/images/1709400500-stacks.svg",
       alt: "",
       width: 149,
       height: 20,
@@ -168,7 +175,7 @@ export const companies: Company[] = [
   {
     name: "OctoAI",
     logo: {
-      url: "https://www.datocms-assets.com/85391/1709399321-1704222289-octoai_logo_light.svg",
+      url: "/images/1709399321-1704222289-octoai_logo_light.svg",
       alt: "",
       width: 1295,
       height: 336,

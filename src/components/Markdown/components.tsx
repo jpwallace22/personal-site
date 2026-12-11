@@ -1,9 +1,9 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react"
-import Image from "next/image"
 import Button, { type ButtonProps } from "@molecules/Button"
 import CodeBlock from "@molecules/CodeBlock"
 import Icon from "@molecules/Icon"
 import Link from "@molecules/Link"
+import Media from "@molecules/Media"
 import ContentHeading from "@components/Markdown/ContentHeading"
 import headingToId from "@components/Markdown/headingToId"
 
@@ -102,20 +102,25 @@ const Figure = ({
   alt,
   width,
   height,
+  poster,
 }: {
+  /** An image, or an .mp4/.webm that plays like a GIF. */
   src: string
   alt?: string
   /** Strings: MDX attribute expressions do not survive compilation here. */
   width: string
   height: string
+  /** Still frame for a video. */
+  poster?: string
 }) => (
   <div>
-    <Image
+    <Media
       className="mx-auto"
       src={src}
       alt={alt || ""}
       width={Number(width)}
       height={Number(height)}
+      poster={poster}
     />
   </div>
 )

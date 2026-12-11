@@ -29,7 +29,7 @@ export default defineProject({
     - Optimized, tree-shakable components with injected styles for maximum modularity&#x20;&#x20;
   `,
   bannerImage: {
-    url: "https://www.datocms-assets.com/85391/1688227057-floating-logo-set-copy.webp",
+    url: "/images/1688227057-floating-logo-set-copy.webp",
     alt: 'The word "Solana" set in front of a stylized glass "S"',
     width: 658,
     height: 411,
@@ -38,7 +38,7 @@ export default defineProject({
     {
       title: "Typescript",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115061-typescript.svg",
+        url: "/images/1670115061-typescript.svg",
         alt: "",
         width: 2500,
         height: 2500,
@@ -47,7 +47,7 @@ export default defineProject({
     {
       title: "React",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1668918463-react.svg",
+        url: "/images/1668918463-react.svg",
         alt: "React Logo",
         width: 3454,
         height: 3059,
@@ -56,7 +56,7 @@ export default defineProject({
     {
       title: "Tailwind",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1686280578-tailwind_css_logo-svg.png",
+        url: "/images/1686280578-tailwind_css_logo-svg.png",
         alt: "",
         width: 2048,
         height: 2048,
@@ -65,7 +65,7 @@ export default defineProject({
     {
       title: "Storybook",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115063-storybook.svg",
+        url: "/images/1670115063-storybook.svg",
         alt: "",
         width: 19,
         height: 23,
@@ -74,7 +74,7 @@ export default defineProject({
     {
       title: "Node",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115006-node.svg",
+        url: "/images/1670115006-node.svg",
         alt: "",
         width: 2270,
         height: 2500,
@@ -86,10 +86,11 @@ export default defineProject({
       heading: "Built as an NPM package",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1688314710-solana-slider.gif",
+        url: "/videos/1688314710-solana-slider.mp4",
+        poster: "/videos/1688314710-solana-slider.jpg",
         alt: "Storybook display of the Solana slider component",
         width: 800,
-        height: 559,
+        height: 558,
       },
       bgColor: "",
       body: mdx`
@@ -102,10 +103,11 @@ export default defineProject({
       heading: "Strongly typed",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1688315655-solana-qhote.gif",
+        url: "/videos/1688315655-solana-qhote.mp4",
+        poster: "/videos/1688315655-solana-qhote.jpg",
         alt: "",
         width: 800,
-        height: 559,
+        height: 558,
       },
       bgColor: "",
       body: mdx`
@@ -118,10 +120,11 @@ export default defineProject({
       heading: "Gradients, glows, and animations, oh my! ",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1688330750-solana-stats.gif",
+        url: "/videos/1688330750-solana-stats.mp4",
+        poster: "/videos/1688330750-solana-stats.jpg",
         alt: "",
         width: 800,
-        height: 559,
+        height: 558,
       },
       bgColor: "",
       body: mdx`
@@ -132,10 +135,11 @@ export default defineProject({
       heading: "A unique approach to Icons",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1688331352-solana-cicons.gif",
+        url: "/videos/1688331352-solana-cicons.mp4",
+        poster: "/videos/1688331352-solana-cicons.jpg",
         alt: "",
         width: 800,
-        height: 559,
+        height: 558,
       },
       bgColor: "",
       body: mdx`
@@ -148,7 +152,7 @@ export default defineProject({
     description:
       "I led the development efforts for the Solana UI/Component library that is currently used on their Next site (Solana.com)",
     image: {
-      url: "https://www.datocms-assets.com/85391/1688226556-solana-768x479.png",
+      url: "/images/1688226556-solana-768x479.png",
       alt: "",
       width: 768,
       height: 479,

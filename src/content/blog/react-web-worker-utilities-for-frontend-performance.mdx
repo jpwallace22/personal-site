@@ -4,7 +4,7 @@ subtitle: "Keeping the main thread free"
 publishDate: "2023-12-31"
 excerpt: "Use React Workers: A solution to transcend JavaScript's single-threaded limitations. Leveraging the Web Worker Web API, this package helps offload resource-intensive tasks to a dedicated background thread. These tasks can be executed in parallel, preserving the responsiveness of the user interface and ensuring smooth operation of other tasks on the primary thread.\n"
 featuredImage:
-  url: "https://www.datocms-assets.com/85391/1704057554-download-1.png"
+  url: "/images/1704057554-download-1.png"
   alt: "use react workers"
   width: 500
   height: 500
@@ -124,11 +124,11 @@ The rest is a demonstration of how you would use the ``fibWorker`` in comparison
 
 Below demonstrates the same code, but with some styles, a spinning logo in the middle to show when the UI is being blocked, and the status of the worker/return. When clicking on the without worker button, the UI freezes for several seconds while calculating the 45th digit of the fibonacci sequence.
 
-<Figure src="https://www.datocms-assets.com/85391/1704063556-ezgif-2-d7bad26bfc.gif" alt="demo of the main thread being blocked" width="544" height="550" />
+<Figure src="/videos/1704063556-ezgif-2-d7bad26bfc.mp4" poster="/videos/1704063556-ezgif-2-d7bad26bfc.jpg" alt="demo of the main thread being blocked" width="544" height="550" />
 
 Yeah, that's quite the freeze right there. Let's see how it holds up when clicking the <em>With Worker </em>button.&#x20;
 
-<Figure src="https://www.datocms-assets.com/85391/1704063766-ezgif-2-996e3e0d01.gif" alt="Demo the the main thread staying free" width="544" height="550" />
+<Figure src="/videos/1704063766-ezgif-2-996e3e0d01.mp4" poster="/videos/1704063766-ezgif-2-996e3e0d01.jpg" alt="Demo the the main thread staying free" width="544" height="550" />
 
 **Much better**! The user can still do whatever they need while offloading the heavy calculations to a background thread. Perfect! Think of all the possibilities.&#x20;
 

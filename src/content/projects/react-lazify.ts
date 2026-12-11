@@ -31,7 +31,7 @@ export default defineProject({
     - I still maintain this project and iterate on it (over 500 downloads! yay!)
   `,
   bannerImage: {
-    url: "https://www.datocms-assets.com/85391/1686280440-react-lazy-1.png",
+    url: "/images/1686280440-react-lazy-1.png",
     alt: "The logo for React Lazify. Its a react logo with sleeping Z's",
     width: 537,
     height: 526,
@@ -40,7 +40,7 @@ export default defineProject({
     {
       title: "Typescript",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115061-typescript.svg",
+        url: "/images/1670115061-typescript.svg",
         alt: "",
         width: 2500,
         height: 2500,
@@ -49,7 +49,7 @@ export default defineProject({
     {
       title: "Mocha",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1673727280-mocha.png",
+        url: "/images/1673727280-mocha.png",
         alt: "",
         width: 170,
         height: 192,
@@ -58,7 +58,7 @@ export default defineProject({
     {
       title: "React",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1668918463-react.svg",
+        url: "/images/1668918463-react.svg",
         alt: "React Logo",
         width: 3454,
         height: 3059,
@@ -67,7 +67,7 @@ export default defineProject({
     {
       title: "VS Code",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1673727354-pngwing-com-2-edited.png",
+        url: "/images/1673727354-pngwing-com-2-edited.png",
         alt: "",
         width: 436,
         height: 435,
@@ -79,7 +79,8 @@ export default defineProject({
       heading: "Basic functionality",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1673670376-demo.gif",
+        url: "/videos/1673670376-demo.mp4",
+        poster: "/videos/1673670376-demo.jpg",
         alt: "A gif showing the basic function of React Lazify",
         width: 800,
         height: 450,
@@ -99,7 +100,8 @@ export default defineProject({
       heading: "Works from the JSX too!",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1679542520-jsx_demo.gif",
+        url: "/videos/1679542520-jsx_demo.mp4",
+        poster: "/videos/1679542520-jsx_demo.jpg",
         alt: "A demonstration of the React Lazify extension working within the JSX return",
         width: 800,
         height: 514,
@@ -119,7 +121,7 @@ export default defineProject({
       heading: "Unit tests with Mocha",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1687138063-screen-shot-2023-06-18-at-6-26-17-pm.png",
+        url: "/images/1687138063-screen-shot-2023-06-18-at-6-26-17-pm.png",
         alt: "",
         width: 1010,
         height: 681,
@@ -133,7 +135,7 @@ export default defineProject({
       heading: "Slowly gaining popularity",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1687125670-screen-shot-2023-06-18-at-3-00-04-pm.png",
+        url: "/images/1687125670-screen-shot-2023-06-18-at-3-00-04-pm.png",
         alt: "",
         width: 1796,
         height: 910,
@@ -149,7 +151,7 @@ export default defineProject({
     description:
       "Showcasing my first VS Code extension React Lazify. A lazy way to make lazy imports. ",
     image: {
-      url: "https://www.datocms-assets.com/85391/1673585712-react-lazify-twitter.png",
+      url: "/images/1673585712-react-lazify-twitter.png",
       alt: "",
       width: 1686,
       height: 882,

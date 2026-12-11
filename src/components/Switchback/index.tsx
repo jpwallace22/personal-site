@@ -1,10 +1,10 @@
 import { ComponentPropsWithoutRef, ElementType, type FC } from "react"
 import { cva, VariantProps } from "class-variance-authority"
-import Image from "next/image"
 import { twMerge } from "tailwind-merge"
 import { FadeIn } from "@molecules/animations"
 import Circle from "@molecules/Circle"
 import HeadingComp, { HeadingMarkup } from "@molecules/Heading"
+import Media, { mediaSize } from "@molecules/Media"
 import Section from "@molecules/Section"
 import Markdown from "@components/Markdown"
 import circleStyleFromCMS from "@components/Switchback/utils/circleStyleFromCMS"
@@ -73,11 +73,11 @@ const Switchback: FC<SwitchbackProps> = ({
               <Circle {...circleStyleFromCMS(designAccent)} className={circle({ designAccent })} />
             )}
             {image?.url && (
-              <Image
-                src={image?.url}
-                width={700}
-                height={700}
+              <Media
+                src={image.url}
+                {...mediaSize(image, 700, 700)}
                 alt={image.alt || ""}
+                poster={image.poster}
                 priority={priority}
               />
             )}

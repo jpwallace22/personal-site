@@ -21,7 +21,7 @@ export default defineProject({
     - Runs on the bleeding edge. At the time of writing this, I just pushed the migration to \`\`react@rc\`\`.
   `,
   bannerImage: {
-    url: "https://www.datocms-assets.com/85391/1712370871-image-gen-card.webp",
+    url: "/images/1712370871-image-gen-card.webp",
     alt: "OctoAI Image Gen",
     width: 570,
     height: 300,
@@ -30,7 +30,7 @@ export default defineProject({
     {
       title: "Tailwind",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1686280578-tailwind_css_logo-svg.png",
+        url: "/images/1686280578-tailwind_css_logo-svg.png",
         alt: "",
         width: 2048,
         height: 2048,
@@ -39,7 +39,7 @@ export default defineProject({
     {
       title: "React",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1668918463-react.svg",
+        url: "/images/1668918463-react.svg",
         alt: "React Logo",
         width: 3454,
         height: 3059,
@@ -48,7 +48,7 @@ export default defineProject({
     {
       title: "Typescript",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115061-typescript.svg",
+        url: "/images/1670115061-typescript.svg",
         alt: "",
         width: 2500,
         height: 2500,
@@ -57,7 +57,7 @@ export default defineProject({
     {
       title: "Vite",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1680129419-logo-with-shadow.png",
+        url: "/images/1680129419-logo-with-shadow.png",
         alt: "",
         width: 640,
         height: 640,
@@ -66,7 +66,7 @@ export default defineProject({
     {
       title: "Remix",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1709264477-64235328.png",
+        url: "/images/1709264477-64235328.png",
         alt: "remix logo",
         width: 200,
         height: 200,
@@ -75,7 +75,7 @@ export default defineProject({
     {
       title: "Go",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1712374263-o6aczwfv_400x400.png",
+        url: "/images/1712374263-o6aczwfv_400x400.png",
         alt: "",
         width: 400,
         height: 400,
@@ -87,10 +87,12 @@ export default defineProject({
       heading: "Media Gen",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1715533915-screenrecording2024-05-12at10-01-57am-ezgif-com-video-to-gif-converter-1.gif",
+        url: "/videos/1715533915-screenrecording2024-05-12at10-01-57am-ezgif-com-video-to-gif-converter-1.mp4",
+        poster:
+          "/videos/1715533915-screenrecording2024-05-12at10-01-57am-ezgif-com-video-to-gif-converter-1.jpg",
         alt: "",
         width: 800,
-        height: 469,
+        height: 468,
       },
       bgColor: "",
       body: mdx`
@@ -109,7 +111,9 @@ export default defineProject({
       heading: "Text Gen",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1717859616-screenrecording2024-06-08at8-05-47am-ezgif-com-video-to-gif-converter.gif",
+        url: "/videos/1717859616-screenrecording2024-06-08at8-05-47am-ezgif-com-video-to-gif-converter.mp4",
+        poster:
+          "/videos/1717859616-screenrecording2024-06-08at8-05-47am-ezgif-com-video-to-gif-converter.jpg",
         alt: "demo of the OctoAI text generation",
         width: 800,
         height: 446,
@@ -125,7 +129,9 @@ export default defineProject({
       heading: "Asset Library",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1717860338-screenrecording2024-06-08at8-21-44am-ezgif-com-video-to-gif-converter.gif",
+        url: "/videos/1717860338-screenrecording2024-06-08at8-21-44am-ezgif-com-video-to-gif-converter.mp4",
+        poster:
+          "/videos/1717860338-screenrecording2024-06-08at8-21-44am-ezgif-com-video-to-gif-converter.jpg",
         alt: "A demo of the OctoAI asset library",
         width: 800,
         height: 446,

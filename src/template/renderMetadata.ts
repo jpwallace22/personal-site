@@ -5,7 +5,7 @@ import type { Image, Seo } from "src/content/schema"
 const DEFAULT_TITLE = `${AUTHOR_NAME} | Software Engineer`
 const DEFAULT_DESCRIPTION =
   "The personal site and portfolio of Justin Wallace the Software Engineer. Here I showcase some projects and the progress of my career. I also write about dev-related experiences."
-const DEFAULT_IMAGE = "https://www.datocms-assets.com/85391/1670693320-jwdev.webp"
+const DEFAULT_IMAGE = "/images/1670693320-jwdev.webp"
 
 interface RenderMetadataOptions {
   /** Route path with a leading slash, or omitted for the home page. */

@@ -29,7 +29,7 @@ export default defineProject({
     - Personal project to test out Electron & SolidJS and create something I wanted.
   `,
   bannerImage: {
-    url: "https://www.datocms-assets.com/85391/1686280156-spotify-widget.png",
+    url: "/images/1686280156-spotify-widget.png",
     alt: "The spotify logo and a super cool looking widget on top of it",
     width: 501,
     height: 275,
@@ -38,7 +38,7 @@ export default defineProject({
     {
       title: "Electron",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1680129377-electron_software_framework_logo-svg-1.png",
+        url: "/images/1680129377-electron_software_framework_logo-svg-1.png",
         alt: "",
         width: 256,
         height: 256,
@@ -47,7 +47,7 @@ export default defineProject({
     {
       title: "Vite",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1680129419-logo-with-shadow.png",
+        url: "/images/1680129419-logo-with-shadow.png",
         alt: "",
         width: 640,
         height: 640,
@@ -56,7 +56,7 @@ export default defineProject({
     {
       title: "Typescript",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1670115061-typescript.svg",
+        url: "/images/1670115061-typescript.svg",
         alt: "",
         width: 2500,
         height: 2500,
@@ -65,7 +65,7 @@ export default defineProject({
     {
       title: "SolidJS",
       thumbnail: {
-        url: "https://www.datocms-assets.com/85391/1680129474-logo.png",
+        url: "/images/1680129474-logo.png",
         alt: "",
         width: 663,
         height: 647,
@@ -77,10 +77,11 @@ export default defineProject({
       heading: "Lives in the menu bar",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1687120942-ezgif-com-video-to-gif.gif",
+        url: "/videos/1687120942-ezgif-com-video-to-gif.mp4",
+        poster: "/videos/1687120942-ezgif-com-video-to-gif.jpg",
         alt: "",
         width: 600,
-        height: 379,
+        height: 378,
       },
       bgColor: "",
       body: mdx`
@@ -91,10 +92,11 @@ export default defineProject({
       heading: "Buttery Smooth tooltips",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1687121426-tooltips.gif",
+        url: "/videos/1687121426-tooltips.mp4",
+        poster: "/videos/1687121426-tooltips.jpg",
         alt: "",
         width: 600,
-        height: 379,
+        height: 378,
       },
       bgColor: "",
       body: mdx`
@@ -105,10 +107,11 @@ export default defineProject({
       heading: "What matters most (to me)",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1687121890-features.gif",
+        url: "/videos/1687121890-features.mp4",
+        poster: "/videos/1687121890-features.jpg",
         alt: "",
         width: 600,
-        height: 379,
+        height: 378,
       },
       bgColor: "",
       body: mdx`
@@ -121,10 +124,11 @@ export default defineProject({
       heading: "Expanding Album Art",
       headingAs: "h3",
       image: {
-        url: "https://www.datocms-assets.com/85391/1687122328-art.gif",
+        url: "/videos/1687122328-art.mp4",
+        poster: "/videos/1687122328-art.jpg",
         alt: "",
         width: 600,
-        height: 379,
+        height: 378,
       },
       bgColor: "",
       body: mdx`
@@ -137,7 +141,7 @@ export default defineProject({
     description:
       "A macOS Spotify Widget to perform the most needed actions without having to open Spotify.",
     image: {
-      url: "https://www.datocms-assets.com/85391/1679359054-electron-spotify.jpg",
+      url: "/images/1679359054-electron-spotify.jpg",
       alt: "",
       width: 746,
       height: 420,

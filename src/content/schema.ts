@@ -24,10 +24,13 @@ export const mdx = (strings: TemplateStringsArray, ...values: unknown[]) => {
 }
 
 export interface Image {
+  /** An image, or an .mp4/.webm that plays like a GIF (muted, looping). */
   url: string
   alt: string
   width: number
   height: number
+  /** Still frame for a video, shown until it plays. */
+  poster?: string
 }
 
 export interface Seo {
@@ -128,6 +131,8 @@ export interface Project {
   techStack: Tech[]
   switchbacks: Switchback[]
   seo: Seo
+  /** Shown under `next dev` only: left out of production builds entirely. */
+  draft?: boolean
 }
 
 /** What a project card needs. */
