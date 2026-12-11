@@ -18,9 +18,6 @@ const placeholder = (label: string, width: number, height: number): Image => {
   }
 }
 
-/** PLACEHOLDER logos for tech not yet on the site. */
-const logoPlaceholder = (name: string) => placeholder(name, 256, 256)
-
 export default defineProject({
   slug: "juno",
   // Unpublished until the real images exist. Remove to publish.
@@ -58,28 +55,48 @@ export default defineProject({
   techStack: [
     {
       title: "Swift",
-      // PLACEHOLDER logo: Swift
-      thumbnail: logoPlaceholder("Swift"),
-    },
-    {
-      title: "SwiftUI",
-      // PLACEHOLDER logo: SwiftUI
-      thumbnail: logoPlaceholder("SwiftUI"),
+      thumbnail: {
+        url: "/images/swift.svg",
+        alt: "",
+        width: 128,
+        height: 128,
+      },
     },
     {
       title: "C++",
-      // PLACEHOLDER logo: C++
-      thumbnail: logoPlaceholder("C++"),
+      thumbnail: {
+        url: "/images/cplusplus.svg",
+        alt: "",
+        width: 128,
+        height: 128,
+      },
     },
     {
       title: "ESP32",
-      // PLACEHOLDER logo: Espressif ESP32
-      thumbnail: logoPlaceholder("ESP32"),
+      thumbnail: {
+        url: "/images/espressif.svg",
+        alt: "",
+        width: 256,
+        height: 256,
+      },
     },
     {
-      title: "Cloudflare Workers",
-      // PLACEHOLDER logo: Cloudflare Workers
-      thumbnail: logoPlaceholder("Cloudflare"),
+      title: "Cloudflare",
+      thumbnail: {
+        url: "/images/cloudflare.svg",
+        alt: "",
+        width: 128,
+        height: 128,
+      },
+    },
+    {
+      title: "Go",
+      thumbnail: {
+        url: "/images/1712374263-o6aczwfv_400x400.png",
+        alt: "",
+        width: 400,
+        height: 400,
+      },
     },
     {
       title: "Typescript",
