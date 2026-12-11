@@ -82,9 +82,8 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: "Build package"
-        run: bun run build
-
+      # No build: semantic-release only tags, writes the changelog and bumps
+      # the version. Vercel builds and deploys on its own.
       - name: "Release"
         run: bun run semantic-release
         env:

@@ -1,1 +1,2 @@
-bun run lint-staged
+# Only staged files. Not concurrent: ESLint and Prettier can both touch a file.
+bun run lint-staged --concurrent false

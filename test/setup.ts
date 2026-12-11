@@ -1,9 +1,9 @@
 /**
  * Shared setup for `bun test`, preloaded through bunfig.toml.
  */
-import { afterEach, expect, mock } from "bun:test"
 import * as matchers from "@testing-library/jest-dom/matchers"
 import { cleanup } from "@testing-library/react"
+import { afterEach, expect, mock } from "bun:test"
 
 // toBeInTheDocument(), toHaveAttribute() and the rest.
 expect.extend(matchers)

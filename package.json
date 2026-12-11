@@ -85,9 +85,8 @@
     "node": ">=24.15.0"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,mdx}": [
-      "bun run format"
-    ]
+    "src/**/*.{js,jsx,ts,tsx,mdx}": "eslint --fix",
+    "*.{js,jsx,ts,tsx}": "prettier --write"
   },
   "packageManager": "bun@1.4.5",
   "release": {
