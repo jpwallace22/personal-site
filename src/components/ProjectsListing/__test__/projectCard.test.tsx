@@ -11,7 +11,7 @@ describe("ProjectCard", () => {
       unobserve: () => null,
       disconnect: () => null,
     })
-    window.IntersectionObserver = mockIntersectionObserver
+    window.IntersectionObserver = mockIntersectionObserver as unknown as typeof IntersectionObserver
   })
 
   expect.extend(toHaveNoViolations)
