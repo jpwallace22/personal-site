@@ -46,6 +46,13 @@ jobs:
   semantic-release:
     name: "Release"
     runs-on: ubuntu-latest
+    # The built-in GITHUB_TOKEN, scoped to what @semantic-release/github needs:
+    # push the release commit and tag, publish the release, and comment on
+    # released issues and PRs. Nothing to rotate, unlike a personal token.
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
     needs: ["check"]
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     steps:
@@ -79,4 +86,4 @@ jobs:
       - name: "Release"
         run: yarn semantic-release
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
