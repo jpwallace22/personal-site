@@ -75,6 +75,9 @@ describe("Media", () => {
     let trigger: (isIntersecting: boolean) => void
     const play = jest.fn(() => Promise.resolve())
     const pause = jest.fn()
+    // Bun runs every test file in one process, so put back what we replace.
+    const realObserver = window.IntersectionObserver
+    const { play: realPlay, pause: realPause } = window.HTMLMediaElement.prototype
 
     beforeEach(() => {
       play.mockClear()
@@ -89,8 +92,9 @@ describe("Media", () => {
     })
 
     afterEach(() => {
-      // @ts-expect-error -- jsdom has none; restore that.
-      delete window.IntersectionObserver
+      window.IntersectionObserver = realObserver
+      window.HTMLMediaElement.prototype.play = realPlay
+      window.HTMLMediaElement.prototype.pause = realPause
     })
 
     it("autoplays even when reduced motion is requested, like a GIF", () => {

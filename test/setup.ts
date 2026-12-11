@@ -9,8 +9,13 @@ import { cleanup } from "@testing-library/react"
 expect.extend(matchers)
 
 // Testing Library only cleans up on its own when a test framework's globals
-// exist at import time, so unmount between tests explicitly.
-afterEach(cleanup)
+// exist at import time, so unmount between tests explicitly. Every test file
+// shares one DOM (Jest gave each its own), so storage is reset too.
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+  sessionStorage.clear()
+})
 
 // next-mdx-remote/rsc is an async server component, which cannot render in a
 // client-side test. Render the raw source instead, so assertions about copy

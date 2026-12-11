@@ -1,8 +1,3 @@
-[install]
-# HTTPS, whatever a machine's ~/.npmrc says. `bun audit` needs it: the
-# registry rejects advisory lookups over plain HTTP.
-registry = "https://registry.npmjs.org"
-
 [test]
 # A browser-like DOM, then matchers, cleanup and module mocks.
 preload = ["./test/dom.ts", "./test/setup.ts"]
