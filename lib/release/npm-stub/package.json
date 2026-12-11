@@ -1,0 +1,7 @@
+{
+  "name": "@semantic-release/npm",
+  "version": "0.0.0-stub",
+  "private": true,
+  "description": "Empty stand-in. See index.js.",
+  "main": "index.js"
+}
