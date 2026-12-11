@@ -16,6 +16,13 @@ export const AUTHOR_NAME = "Justin Wallace"
 export const siteUrl = (path = "") => `${SITE_URL}${path}`
 
 /**
+ * Makes a site-relative asset path (e.g. /images/foo.png) absolute, for
+ * places that need a full URL but that Next.js does not resolve against
+ * metadataBase, such as structured data. Anything else is returned as is.
+ */
+export const absoluteUrl = (url: string) => (url.startsWith("/") ? siteUrl(url) : url)
+
+/**
  * Justin's profiles elsewhere. Rendered by the social icon rows and emitted as
  * `sameAs` in the Person structured data, so both stay in step.
  */

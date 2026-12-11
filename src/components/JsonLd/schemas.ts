@@ -4,7 +4,14 @@
  * Everything here is derived from content that already exists, so the
  * structured data cannot describe something the page does not show.
  */
-import { AUTHOR_NAME, SITE_NAME, SITE_URL, siteUrl, socialProfiles } from "src/content/site"
+import {
+  absoluteUrl,
+  AUTHOR_NAME,
+  SITE_NAME,
+  SITE_URL,
+  siteUrl,
+  socialProfiles,
+} from "src/content/site"
 import type { BlogPost, Project } from "src/content/schema"
 
 const PERSON_ID = siteUrl("/#person")
@@ -31,7 +38,7 @@ export const blogPostingSchema = (post: BlogPost) => ({
   "@type": "BlogPosting",
   headline: post.title,
   description: post.seo?.description || post.excerpt,
-  image: [post.seo?.image?.url || post.featuredImage.url],
+  image: [absoluteUrl(post.seo?.image?.url || post.featuredImage.url)],
   datePublished: new Date(post.publishDate).toISOString(),
   dateModified: new Date(post.publishDate).toISOString(),
   wordCount: post.words,
@@ -50,7 +57,7 @@ export const projectSchema = (project: Project) => ({
   name: project.title,
   headline: project.heading,
   description: project.seo?.description || project.excerpt,
-  image: [project.seo?.image?.url || project.bannerImage.url],
+  image: [absoluteUrl(project.seo?.image?.url || project.bannerImage.url)],
   url: siteUrl(`/projects/${project.slug}`),
   creator: { "@id": PERSON_ID },
   keywords: project.techStack.map(({ title }) => title).join(", "),
