@@ -18,9 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Enable Corepack
-        run: corepack enable
-
       - run: echo "NODE_VERSION=$(cat .nvmrc)" >> $GITHUB_ENV
 
       - name: "use node ${{ env.NODE_VERSION }}"
@@ -28,20 +25,30 @@ jobs:
         with:
           node-version: "${{ env.NODE_VERSION }}"
 
-      - name: Enable Corepack
-        run: corepack enable
+      # Bun version from package.json's packageManager field.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
 
       - name: Install dependencies
-        run: yarn install --immutable
+        run: bun install --frozen-lockfile
+
+      # Fails only on high or critical advisories; moderate ones are listed.
+      - name: Dependency audit
+        if: github.event_name == 'pull_request'
+        run: bun audit --audit-level=high
 
       - name: Lint check
-        run: yarn lint
+        run: bun run lint
 
       - name: Format check
-        run: yarn prettier
+        run: bun run prettier
+
+      - name: Type check
+        run: bun run types:check
 
       - name: Unit & Integration tests
-        run: yarn test
+        run: bun run test
 
   semantic-release:
     name: "Release"
@@ -62,28 +69,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Enable Corepack
-        run: corepack enable
-
       - run: echo "NODE_VERSION=$(cat .nvmrc)" >> $GITHUB_ENV
 
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          # cache: "yarn"
 
-      - name: Enable Corepack
-        run: corepack enable
-
-      - uses: bahmutov/npm-install@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          useRollingCache: true
-          install-command: yarn install --immutable
+          bun-version-file: package.json
 
-      - name: "Build package"
-        run: yarn build
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
+      # No build: semantic-release only tags, writes the changelog and bumps
+      # the version. Vercel builds and deploys on its own.
       - name: "Release"
-        run: yarn semantic-release
+        run: bun run semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

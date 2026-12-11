@@ -4,6 +4,12 @@ import { fakeImage, fakeTechs } from "@utils/mockDataForTest"
 import ProjectCard from "../ProjectCard"
 
 describe("ProjectCard", () => {
+  // Bun runs every test file in one process, so put back what we replace.
+  const realObserver = window.IntersectionObserver
+  afterEach(() => {
+    window.IntersectionObserver = realObserver
+  })
+
   beforeEach(() => {
     const mockIntersectionObserver = jest.fn()
     mockIntersectionObserver.mockReturnValue({
@@ -11,7 +17,7 @@ describe("ProjectCard", () => {
       unobserve: () => null,
       disconnect: () => null,
     })
-    window.IntersectionObserver = mockIntersectionObserver
+    window.IntersectionObserver = mockIntersectionObserver as unknown as typeof IntersectionObserver
   })
 
   expect.extend(toHaveNoViolations)

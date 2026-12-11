@@ -1,7 +1,14 @@
 import { act, renderHook } from "@testing-library/react"
 import useDarkMode from "@utils/hooks/useDarkMode"
+import useStore from "src/store/useStore"
 
 describe("useDarkMode", () => {
+  // The store is module state, so each test starts from its initial values.
+  beforeEach(() => {
+    useStore.setState(useStore.getInitialState(), true)
+    document.documentElement.classList.remove("dark")
+  })
+
   test("should initialize with the correct initial state", () => {
     const { result } = renderHook(() => useDarkMode())
 

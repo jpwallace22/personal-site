@@ -24,15 +24,12 @@ describe("CodeBlock component", () => {
   })
 
   test("copies code on button on click", () => {
-    const clipboardData = {
-      writeText: jest.fn(() => "Copied content"),
-    }
-    // @ts-expect-error not in browser environment
-    global.navigator.clipboard = clipboardData
+    const writeText = jest.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined)
     const { getByRole } = render(<CodeBlock code={node.code} language={node.language} />)
     const copyButton = getByRole("button", { name: "Copy" })
     copyButton.click()
-    expect(clipboardData.writeText).toHaveBeenCalledWith(node.code)
+    expect(writeText).toHaveBeenCalledWith(node.code)
+    writeText.mockRestore()
   })
 
   it("renders without accessibility violations", async () => {

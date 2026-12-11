@@ -81,6 +81,12 @@ export default [
     ...jest.configs["flat/recommended"],
     name: "project/jest",
     files: TEST_FILES,
+    rules: {
+      // Flags APIs deprecated in the installed Jest, which it reads at lint
+      // time. Tests run on `bun test`, so Jest is not installed (and even "warn"
+      // would still try to read it and crash the run).
+      "jest/no-deprecated-functions": "off",
+    },
   },
   {
     name: "project/test-rules",

@@ -8,7 +8,7 @@ This is still a work in progress. It IS live and good enough for me to use, but 
 - **Typescript** - Used for static typing and code completion/documentation.
 - **NextJS 13+** - Used because I wanted to build something with the new app directory.
 - **Tailwind** - Used because of its developer experience, flexibility, and the fact that it's zero runtime.
-- **Jest** - A great testing framework that I have used in the past. It has great support and documentation.
+- **Bun** - Package manager, script runner and test runner in one, and fast at all three.
 
 ## Features
 
@@ -22,41 +22,26 @@ This is still a work in progress. It IS live and good enough for me to use, but 
 - Accessibility (axe)
 - Local content (committed JSON, no CMS or API at build time)
 - Composable content-driven components and pages
-- Turbo for caching and template generation
+- Task for every day-to-day command
 
 ## Icons
 
 An icon sprite is currently generated from the `src/assets/icons` directory. This reduces the load time for SVG's.
 
-To add to the icon sprite you add an SVG to the `src/assets/icons` directory and run `yarn gen:icons` to create a new sprite. This will:
+To add to the icon sprite you add an SVG to the `src/assets/icons` directory and run `task icons` to create a new sprite. This will:
 
 - strip out extra attributes and optimize the SVG
 - create a new sprite in `public`
 - create a new types file at `src/molecules/icon/iconIds.ts` with the new icon names
 
-## Turbo
+## Getting started
 
-To improve the developer experience and speed up build/testing times I'm using [turbo](https://turbo.build/). Turbo is a caching and template generation tool that is built on top of [Bazel](https://bazel.build/). It's a quick setup (especially when not using a monorepo), and it works well.
-
-When building, testing, or linting the project, `turbo` will cache the results. This means that if you run the same command again, it will use the cached results instead of running the command again.
-
-In order to take advantage of this, you need to run the commands through `turbo`. For example, instead of running `yarn test` you would run `turbo test`.
-
-Turbo should be used for the following commands:
-
-- `build`
-- `test`
-- `lint`
-- `format`
-
-### Turbo component generation
-
-Turbo can also be used to generate components. This is done by running
+You need [Bun](https://bun.sh) (the version in `package.json`'s `packageManager` field) and [Task](https://taskfile.dev).
 
 ```
-turbo gen newUI
+task dev      # install if needed, then serve on http://localhost:3030
+task check    # lint, format, types, tests and the dependency audit, as CI runs them
+task          # list every task
 ```
 
-This will prompt a series of questions to ensure the component gets generated into the correct location as well as with the correct name, file structure, and supporting files.
-
-As of now, there is only support for generating `components` and `molecules`
+Tests run on Bun's built-in runner with Testing Library and [happy-dom](https://github.com/capricorn86/happy-dom); the setup is in `test/` and `bunfig.toml`.

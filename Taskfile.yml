@@ -1,0 +1,104 @@
+# justinwallace.dev: Next.js site, run with Bun.  `task` lists everything.
+version: "3"
+
+tasks:
+  default:
+    desc: List tasks
+    silent: true
+    cmds:
+      - task --list
+
+  install:
+    desc: Install dependencies (exactly what bun.lock says)
+    # Once per run: `check` starts several tasks at once that all depend on this.
+    run: once
+    cmds:
+      - bun install --frozen-lockfile
+    # Skipped while package.json and bun.lock are unchanged and node_modules exists.
+    sources:
+      - package.json
+      - bun.lock
+    status:
+      - test -d node_modules
+
+  # ---- Run
+
+  dev:
+    desc: Dev server on http://localhost:3030
+    deps: [install]
+    cmds:
+      - bun run dev
+
+  build:
+    desc: Production build
+    deps: [install]
+    cmds:
+      - bun run build
+
+  start:
+    desc: Serve the production build (task build first)
+    cmds:
+      - bun run start
+
+  analyze:
+    desc: Bundle analyzer
+    deps: [install]
+    cmds:
+      - bun run analyze
+
+  # ---- Checks
+
+  check:
+    desc: Everything CI runs (lint, format, types, tests, audit)
+    deps: [lint, format:check, types, test, audit]
+
+  lint:
+    desc: ESLint
+    deps: [install]
+    cmds:
+      - bun run lint
+
+  format:
+    desc: Fix lint and formatting
+    deps: [install]
+    cmds:
+      - bun run format
+
+  format:check:
+    desc: Prettier check only
+    deps: [install]
+    cmds:
+      - bun run prettier
+
+  types:
+    desc: TypeScript check
+    deps: [install]
+    cmds:
+      - bun run types:check
+
+  test:
+    desc: "Unit tests (task test -- --watch, or a path to run one file)"
+    deps: [install]
+    cmds:
+      - bun test {{.CLI_ARGS}}
+
+  audit:
+    desc: Dependency audit (fails on high or critical)
+    cmds:
+      - bun audit --audit-level=high
+
+  # ---- Assets
+
+  icons:
+    desc: Rebuild the icon sprite from src/assets/icons
+    deps: [install]
+    cmds:
+      - bun run gen:icons
+
+  # ---- Release
+
+  release:dry:
+    desc: Preview the next release from commits since the last tag
+    deps: [install]
+    cmds:
+      - bun run semantic-release --dry-run --no-ci
