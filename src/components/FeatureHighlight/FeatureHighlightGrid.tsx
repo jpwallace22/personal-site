@@ -65,7 +65,14 @@ const FeatureHighlightGrid: FC<FeatureHighlightGridProps> = ({
           ({ image }, i) =>
             image && (
               <div key={i} className={twMerge(imageStyles({ active: i === activeIndex }))}>
-                <Image src={image.url} alt={image.alt || ""} fill className="object-contain" />
+                <Image
+                  src={image.url}
+                  alt={image.alt || ""}
+                  fill
+                  // full width, then the 4-of-12 column from lg
+                  sizes="(min-width: 1024px) 33vw, 100vw"
+                  className="object-contain"
+                />
               </div>
             )
         )}

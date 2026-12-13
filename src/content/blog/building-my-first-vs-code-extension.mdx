@@ -1,93 +1,82 @@
 ---
-title: "My first VS Code extension"
-subtitle: "And a huge shoutout to Microsoft"
+title: "1,300 Installs From a Lazy Little VS Code Extension"
+subtitle: "And a huge shoutout to Microsoft's docs"
 publishDate: "2023-01-12"
-excerpt: "A minor walk through the process behind how I made my first VS Code extension, React Lazify, a lazy way to create lazy imports. The process was actually a lot easier than I expected and it gave me a bit more respect for Microsoft.&#x20;\n"
+excerpt: "I built React Lazify, a VS Code extension that turns imports into lazy imports with one keystroke. It's been installed almost 1,300 times since. Here's how it came together, the two bugs that got me, and what publishing to the Marketplace is actually like."
 featuredImage:
   url: "/images/1673585712-react-lazify-twitter.png"
-  alt: ""
+  alt: "The VS Code logo plus a sleeping React logo"
   width: 1686
   height: 882
 seo:
-  title: "Building my first VS Code extension"
-  description: "A minor walk through the process behind how I made my first VS Code extension, React Lazify, a lazy way to create lazy imports."
+  title: "Building a VS Code extension: React Lazify"
+  description: "How I built and published React Lazify, a VS Code extension for lazy imports: the VS Code API, the bugs that got me, keybindings, and publishing to the Marketplace."
   image:
     url: "/images/1673585712-react-lazify-twitter.png"
-    alt: ""
+    alt: "The VS Code logo plus a sleeping React logo"
     width: 1686
     height: 882
 ---
 
-Before I begin: you can find the [React Lazify repo here](https://github.com/jpwallace22/react-lazify) And if you want to check it out on the VS code marketplace, [you can do that here.](https://marketplace.visualstudio.com/items?itemName=jpwallace22.react-lazify)&#x20;
+I built a VS Code extension to save myself a few keystrokes. Almost 1,300 people have installed it since. 🤷🏼‍♂️
 
-As a prelude; we find ourselves in a lot of documentation, some of it is good, and some of it is (let's be nice here and say) not so good. Microsoft, and VSCode specifically, has some pretty darn good docs.&#x20;
+Here's how it came together, the two bugs that got me, and what publishing to the Marketplace is actually like. The code is [on GitHub](https://github.com/jpwallace22/react-lazify), and you can install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=jpwallace22.react-lazify).
 
-## Digging into those docs!
+We spend a lot of time in documentation. Some of it is good, and some of it is (let's be nice here) not so good. VS Code's is *really* good, and it made this whole project a lot easier than I expected.
 
-I'm not going to give a complete step-by-step process on how you can build your own VS Code extension. As I mentioned above, Microsoft has [its own docs ](https://code.visualstudio.com/api/get-started/your-first-extension)on that and they are very detailed. Instead, I want to share my experience and ways and give some insight into ways you might be able to optimize.
+## What React Lazify does
 
-Step one to creating your own extension is adding ``yo`` and ``generator-code`` to your global ``node-modules`` . I'm going to assume that if you're reading this you most likely have ``node and`` ``npm`` installed. If not, you should [check out the docs here](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) and knock that out first!
+<Figure src="/videos/1673670376-demo.mp4" poster="/videos/1673670376-demo.jpg" alt="React Lazify turning a selected import into a lazy import" width="800" height="450" />
 
-The boilerplate code is as easy as running ``yo code``.&#x20;
+[React Lazify](https://github.com/jpwallace22/react-lazify) is a lazy way to write lazy imports (see what I did there?). Select an import, hit a shortcut, and it becomes a lazy import, with `lazy` imported from React if it isn't already. Easy peasy.
 
-From here you have a fully functioning ``Hello World`` extension ready to go. I took a while to simply dig around the source code and see what was going on. (As I would always recommend with a new code base.)
+With React 18, Next.js 13 and Gatsby 5, I was writing a LOT more lazy imports, and upgrading codebases meant rewriting a ton of them by hand. Does that justify building a whole extension? Probably not. But I like writing code, and I wanted to learn something new.
 
-## On to my extension- React Lazify
+## Getting started
 
-<Figure src="/videos/1673670376-demo.mp4" poster="/videos/1673670376-demo.jpg" alt="A gif showing the basic function of React Lazify" width="800" height="450" />
+I'm not going to walk through building an extension step by step, because Microsoft's [Your First Extension](https://code.visualstudio.com/api/get-started/your-first-extension) guide already does that really well. Instead, here's what I learned along the way.
 
-[React Lazify](https://github.com/jpwallace22/react-lazify) is a lazy way to write lazy imports (see what I did there?). I am in complete understanding that the use case of this extension might not warrant the amount of work that goes into it. But I also don't care. I like writing code, and I wanted to learn something new.&#x20;
+The short version: run the generator, and you have a working "Hello World" extension.
 
-With the release of React 18, Next13, and Gatsby 5, I've found myself making a LOT more lazy imports. When upgrading some codebases I would have to go through and re-write a ton of imports. Enter the lazy way.
+```shell
+npx --package yo --package generator-code -- yo code
+```
 
-React Lazify just turns any selected import into a lazy import (and imports ``lazy`` from 'react' if not already imported). Easy peasy.&#x20;&#x20;&#x20;
+Before writing anything, I spent a while just digging around the generated code to see how it fit together. (As I'd always recommend with a new codebase.)
 
 ## Using the VS Code API
 
-Like any other engineer, I went from skimming the docs a bit to just writing code and figuring it out. Why are we like this? I don't know, but it's fun.&#x20;
+Like any other engineer, I skimmed the docs for about five minutes and then just started writing code. Why are we like this? I don't know, but it's fun.
 
-I found that I needed to keep the docs up and on-screen pretty much the entire time I was writing this little program. The VS Code API is a beast. There is a lot to it and it can be pretty daunting at first.&#x20;
+The VS Code API is a beast, and I kept the docs open on screen pretty much the entire time. Luckily, it starts making sense fast. But one bug cost me way more time than it should have.
 
-Luckily it starts making sense pretty fast!&#x20;
-
-However, I did run into one major error that took a bit too long for me to figure out. You can see here in this code snippet that I am using the ``vscode.editor`` to replace a line of code with a new line including an added module.<br />
+To rewrite an import, you get the active editor and call `edit()` with a callback that makes the change:
 
 ```typescript
-const editor = vscode.window.activeTextEditor;
-const afterDefault = lineText.indexOf(" ", 7);
-  newLineText =
-    lineText.slice(0, afterDefault) +
-    `, { ${module} }` +
-    lineText.slice(afterDefault, lineText.length);
+const editor = vscode.window.activeTextEditor
 
-  await editor.edit(({replace}) => replace(line.range, newLineText));
+await editor.edit(({ replace }) => replace(line.range, newLineText))
 ```
 
-This code won't throw any errors in your IDE but will fail every time you run it, and it took me way too long to realize why.&#x20;
+TypeScript is perfectly happy with this. It fails every single time you run it.
 
-With the callback in the ``.edit()`` method you can NOT destructure the functions out of it. You need to state a property and use classic dot notation. such as:<br />
+The problem is the destructuring. The callback gets an edit builder, which is an *object with methods*, and those methods use `this` internally. Pull `replace` off the object and it loses its `this`, so it breaks when you call it. Call it on the builder instead:
 
 ```typescript
-await editor.edit(build => build.replace(line.range, newLineText));
+await editor.edit((builder) => builder.replace(line.range, newLineText))
 ```
 
-I am very used to functional-style programming so when I saw this line in the docs I just figured I could skip a step and destructure. I didn't even think about the fact that it actually returns an instance of a class. 🤦🏼‍♂️&#x20;
+I'm used to functional-style code, so I destructured on autopilot without thinking about what I was getting back. 🤦🏼‍♂️ The lesson I took away: if a library hands you an object, assume its methods need to stay attached to it.
 
-## Adding default keybinding
+## Adding a default keybinding
 
-This is another facepalm moment for me a guess. I got pretty lost in the docs at one point and couldn't quite figure out how to set default keybinding.&#x20;
+Another facepalm moment. I got lost in the docs trying to figure out how to ship a default keybinding, and kept looking in `keybindings.json`.
 
-It's actually done through the ``package.json`` and NOT the ``keybinding.json`` as I thought.&#x20;
-
-In the ``package.json`` there is a ``"contributes"`` section where you add your commands for your extension in. This is also where you can assign the keybindings<strong>. </strong>
-
-> <div><strong>Note: </strong>Check and double-check to make sure that you aren't using a keybinding that is already defaulted. It will be a pain</div>
-
-As for the actual rules for the binding. I would recommend using [this doc](https://code.visualstudio.com/docs/getstarted/keybindings). It breaks down what you can and can't use and what not. (Though it won't tell you how to add it to your package.json) For reference, this is what it looks like:
+It actually goes in the extension's `package.json`, in the `contributes` section, right next to the command it runs:
 
 ```json
----
-"contributes": {
+{
+  "contributes": {
     "commands": [
       {
         "command": "react-lazify.lazify",
@@ -98,29 +87,41 @@ As for the actual rules for the binding. I would recommend using [this doc](http
       {
         "key": "ctrl+alt+cmd+l",
         "command": "react-lazify.lazify",
-        "when": "editorTextFocus && editorLangId == typescriptreact || editorLangId == javascriptreact"
+        "when": "editorTextFocus && (editorLangId == typescriptreact || editorLangId == javascriptreact)"
       }
     ]
   }
---- 
+}
 ```
 
-This binds ``ctrl+alt+cmd+l`` to React Lazify's command "Lazify" whenever you have text focused in a ``.tsx`` or ``.jsx`` file. Easy enough.&#x20;
+That binds `ctrl+alt+cmd+l` to the Lazify command whenever you're typing in a `.tsx` or `.jsx` file. The [keybindings docs](https://code.visualstudio.com/docs/getstarted/keybindings) cover which keys and `when` conditions you can use.
 
-## The hardest part: Publishing
+Two things to watch out for:
 
-Don't be scared. It's not that hard. Compared to NPM though, it's pretty intensive. The main thing is that you need to create an account with Microsoft and add a couple of packages to your global modules.&#x20;
+- **Pick a key combo nobody else uses.** Check that it isn't already taken by VS Code or a popular extension. Collisions are a pain.
+- **Mind the parentheses.** In `when` clauses, `&&` binds tighter than `||`, just like in JavaScript. I shipped this without the parentheses, which means "typing in a `.tsx` file, *or* any `.jsx` file, focused or not." I only noticed while revisiting this post. 🤦🏼‍♂️
 
-As I've mentioned before, the docs are pretty good and they [cover everything here.](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
+## Publishing (the hardest part)
 
-I would like to note though, that they have it kind of backwards here. I would recommend scrolling down a little bit to the section about "Getting a Personal Token" and bouncing around from there as fit.&#x20;
+Don't be scared, it isn't that hard. But compared to npm, there's more setup: you need a publisher account and a personal access token from Azure DevOps, plus the `vsce` CLI. The [publishing docs](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) cover everything. They do read a little backwards, though: I'd jump to the "Get a Personal Access Token" section first and work from there.
 
-I ran into a couple of internal errors the first time I was trying to publish. I didn't realize you need to package it the first time. So after you have everything squared away on the backend side, you need to run
+I ran into a couple of cryptic errors on my first try. What helped was packaging the extension locally before publishing:
 
 ```shell-session
-cd path/to/your/extention
-vsce package
-vsce publish
+$ npx @vscode/vsce package
+$ npx @vscode/vsce publish
 ```
 
-And just like that you have created and published an extension. Now you get to pass it along to your friends and let them show you all of your bugs! And no, thats not sarcasm. I love it. Haha.&#x20;
+`publish` packages the extension for you, so the first step isn't strictly needed. But `package` is a free dry run: it catches problems with your `package.json` and shows you exactly what's going into the extension, before anything goes public.
+
+And just like that, you've published an extension! Now you get to pass it along to your friends and let them show you all of your bugs. And no, that's not sarcasm. I love it.
+
+## Since then
+
+Over the next few months I kept adding to it:
+
+- **Multiple cursors and selections**, so you can lazify a whole block of imports at once
+- **Lazify from JSX**: select a component where you *use* it, and its import gets converted
+- **Next.js and Loadable support**: a setting to use `next/dynamic` or `@loadable/component` instead of `React.lazy`
+
+As of writing, it's been installed almost 1,300 times. Not bad for a project I wasn't sure was worth building. Not every side project needs to be big. Small tools that scratch a real itch get used, and you learn a lot building them.

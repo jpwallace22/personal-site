@@ -12,7 +12,7 @@ import fs from "node:fs"
 import path from "node:path"
 import YAML from "yaml"
 import { convertToKebabCase } from "@utils/toKebabCase"
-import { allProjects, featuredProjects } from "src/content/projects"
+import { allProjects, featuredProjects, isPublished } from "src/content/projects"
 import type { BlogCard, BlogPost, Heading, Project, ProjectCard } from "src/content/schema"
 
 const blogDir = path.join(process.cwd(), "src/content/blog")
@@ -88,6 +88,7 @@ interface Frontmatter {
   featuredImage: BlogPost["featuredImage"]
   seo: BlogPost["seo"]
   noindex?: boolean
+  draft?: boolean
 }
 
 const parse = (slug: string): { data: Frontmatter; body: string } => {
@@ -98,11 +99,13 @@ const parse = (slug: string): { data: Frontmatter; body: string } => {
   return { data: YAML.parse(match[1]) as Frontmatter, body: source.slice(match[0].length) }
 }
 
+/** Every post with a page: drafts are left out of production builds. */
 const blogSlugs = () =>
   fs
     .readdirSync(blogDir)
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => file.replace(/\.mdx$/, ""))
+    .filter((slug) => isPublished(parse(slug).data))
 
 const post = (slug: string): BlogPost => {
   const { data, body } = parse(slug)
@@ -134,7 +137,7 @@ export const getBlogSlugs = () => blogSlugs()
 const FEATURED_POSTS = [
   "how-neovim-made-me-fall-in-love-with-tech-again",
   "building-a-spotify-widget-using-electron",
-  "building-my-first-vs-code-extension",
+  "react-web-worker-utilities-for-frontend-performance",
 ]
 
 export const getFeaturedBlogPosts = (): BlogCard[] =>

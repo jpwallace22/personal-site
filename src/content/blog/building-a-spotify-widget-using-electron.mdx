@@ -1,100 +1,98 @@
 ---
-title: "Building a Spotify widget using Electron"
-subtitle: "failures and successes"
+title: "Looking Back at My First Electron App"
+subtitle: "A Spotify widget: what worked, what didn't, and what I'd do differently"
 publishDate: "2023-03-20"
-excerpt: "Some of the failures and successes that go with creating a small Electron app utilizing the Spotify Web API. Overall, this was a super fun (and useful) project.  The main tech stack for this project was Electron, Vite, SolidJS, and Typescript.&#x20;\n"
+excerpt: "I built a Spotify widget for the macOS menu bar so I could save songs without leaving the zone. Honestly, I mostly wanted an excuse to play with Electron. Here's how it works, the mistakes I made, and an honest review of the code a few years later."
 featuredImage:
   url: "/images/1679359054-electron-spotify.jpg"
-  alt: ""
+  alt: "The Electron and Spotify logos side by side"
   width: 746
   height: 420
 seo:
-  title: "Building a Spotify widget using Electron"
-  description: "The failures, successes, and tips for using Electron to with the Spotify API. "
+  title: "Looking back at my first Electron app: a Spotify widget"
+  description: "Building a macOS Spotify widget with Electron, SolidJS and the Spotify Web API: auth, a custom tray window, IPC, and what I'd do differently."
 ---
 
-For a quick overview of the app you can check out its separate [projects page](https://www.justinwallace.dev/projects/spotify-widget) otherwise, read on for the full write-up!&#x20;
+I'd be in the **ZONE**, hammering out code, and a song would come on that I *needed* to save to a playlist. Finding the Spotify app and digging through its menus would pull me right out of it. Womp, womp. (If you've read my [Neovim post](/blog/how-neovim-made-me-fall-in-love-with-tech-again), you'll notice a theme: I *really* don't like getting pulled out of the zone.)
 
-## How and why I chose the tech stack
+So I built a little widget that lives in the macOS menu bar. Click the icon and you get the current track and album art, with controls to save the song to your library or add it to a playlist, without ever leaving what you're doing. (For a quick tour, check out its [project page](/projects/spotify-widget).)
 
-I started by jumping back and forth between [Tauri](https://tauri.app/) and [Electron](https://www.electronjs.org/). Both frameworks have so much to offer and pros and cons. I ended up sticking with Electron because (though I need to learn more Rust) my current Rust skills just aren't up to par.&#x20;
+Now, in the spirit of being honest: that problem was real, but it wasn't the main reason. **I wanted to play with Electron**, and I was looking for an excuse. Past me wrote this post like the tech choices followed from the problem. They didn't. The problem was the excuse.
 
-I paired Electron with Vite because I just wanted to try something new. Vite had a minor learning curve, but boy is it fast!
+And that's fine! That's what side projects are for. But it's worth being upfront about, because "I wanted to learn X" and "X was the right tool" are different reasons, and it's easy to blur them together.
 
-For the frontend I the obvious choice would be React right? Well, I write React professionally all day and, though it's my bread and butter, I love to learn new things when I have the chance. So I went with [SolidJS](https://www.solidjs.com/), a reactive front-end library that ditches the shadow dom but maintains react-like syntax.&#x20;&#x20;
+So here's how I built it, and then an honest code review of my past self. Spoiler: past me shipped a secret that wasn't secret. 😬
 
-With my frameworks decided upon, it comes down to styling and languages. Though I would have loved to use the new CSS-in-JS library I am working on with Daniel Slovinsky, Quarks, it's not yet production ready. So I went with the classic [styled-components ](https://github.com/solidjs/solid-styled-components)(but for SolidJS).&#x20;
+## Choosing the stack
 
-Lastly, I chose Typescript over Javascript. I don't think I need to explain why. 😉
+Electron was the point, but I did go back and forth with [Tauri](https://tauri.app/) before committing to [Electron](https://www.electronjs.org/). Tauri's backend is Rust, and my Rust skills just weren't up to par yet. Electron it was.
 
-## Setting up the authentication (and why I botched it)
+That choice has real tradeoffs beyond Rust, though. Tauri uses the system's built-in webview, so its apps are tiny. Electron ships its own copy of Chromium and Node with every app, which is a lot of weight for a menu bar widget. In return, Electron behaves the same everywhere and gives you the whole Node ecosystem. That mattered here: all my Spotify code is built on [`spotify-web-api-node`](https://github.com/thelinmichael/spotify-web-api-node), a Node library.
 
-This was my first time working with Electron. I thought for some reason that I would just make a standard Express API for all my Spotify work and call it a day.&#x20;
+I paired it with Vite because I wanted to try something new. There was a small learning curve, but boy is it fast!
 
-Yeah, I was VERY wrong. I guess in a larger production application it would be beneficial to separate the API completely and manage it in a series of microservices. But that was a bit over the top for what I needed to accomplish. (Need to know when not to over-engineer!)&#x20;
+For the frontend, the obvious choice was React, right? But I write React all day, and side projects are my chance to learn something new. So I went with [SolidJS](https://www.solidjs.com/): React-like syntax, but no virtual DOM. For styling I used [solid-styled-components](https://github.com/solidjs/solid-styled-components), and TypeScript over JavaScript, which I don't think needs explaining. 😉
 
-I ran into nothing but trouble trying to securely run an Express API in an Electron application and in hindsight, I can see why it was such a bad idea.
+## Authentication (and how I botched it at first)
 
-What I ended up doing was creating an invisible window for authentication that loads the Auth URL. Then, if it redirects showing the window so the user can authenticate.&#x20;
+This was my first time with Electron, and I assumed I'd just write a standard Express API for all the Spotify work and call it a day.
+
+Yeah, I was VERY wrong. Running an Express server securely inside an Electron app was nothing but trouble, and in hindsight it was the wrong shape entirely. A separate API might make sense for a large production app, but not for a menu bar widget. (Know when not to over-engineer!)
+
+What I did instead was register a custom URL scheme for the app, then open an invisible window that loads Spotify's authorization URL. If Spotify needs the user to log in, the page navigates and the window shows itself.
 
 ```typescript
 const authFlow = (authWindow: BrowserWindow | null): void => {
-  const AUTH_URL = 'https://accounts.spotify.com/authorize?'
+  const AUTH_URL = "https://accounts.spotify.com/authorize?"
   const { M_VITE_SPOTIFY_CLIENT_ID, M_VITE_SPOTIFY_URI_CALLBACK } = import.meta.env
 
   const params = new URLSearchParams({
-    response_type: 'code',
+    response_type: "code",
     client_id: M_VITE_SPOTIFY_CLIENT_ID,
     scope:
-      'streaming user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-email user-read-private app-remote-control user-library-read user-library-modify playlist-modify-private playlist-modify-public',
-    redirect_uri: M_VITE_SPOTIFY_URI_CALLBACK
+      "streaming user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-email user-read-private app-remote-control user-library-read user-library-modify playlist-modify-private playlist-modify-public",
+    redirect_uri: M_VITE_SPOTIFY_URI_CALLBACK,
   }).toString()
 
   authWindow?.loadURL(AUTH_URL + params)
 
-  // Show window for callback
-  authWindow?.webContents.on('did-navigate', () => {
+  // Show the window only if Spotify needs the user to log in
+  authWindow?.webContents.on("did-navigate", () => {
     authWindow?.show()
-  })
-
-  authWindow?.on('closed', function () {
-    authWindow = null
   })
 }
 ```
 
-Regardless if the user needs to re-authenticate or not, I catch the response using the Electron event listener "open-url" and grabbing the auth code out of the URL string to set up my credentials.&#x20;
+Either way, Spotify redirects to the app's custom URL. Electron's `open-url` event catches it, and I pull the auth code out of the URL and swap it for tokens:
 
 ```typescript
-app.on('open-url', (_, redirect) => {
+app.on("open-url", (_, redirect) => {
   const url = new URL(redirect)
-  const authCode = url.searchParams.get('code')
+  const authCode = url.searchParams.get("code")
 
   if (authCode) {
     spotifyApi.authorizationCodeGrant(authCode).then(
       ({ body: { access_token, refresh_token } }) => {
         const credentials = {
           accessToken: access_token,
-          refreshToken: refresh_token
+          refreshToken: refresh_token,
         }
         authWindow?.close()
         spotifyApi.setCredentials(credentials)
       },
-      (err) => console.error('Error when retrieving access token', err)
+      (err) => console.error("Error when retrieving access token", err)
     )
   }
 })
 ```
 
-This handled the basics of the authentication process. From here I could start actually rendering something to screen and getting to work on the UI.
+It works. But this is also the part I'd change most today (more on that at the end).
 
-## Creating a custom Menu — hint, it's not a menu
+## A custom menu that isn't a menu
 
-Electron had wonderful docs on creating menus. However, if you want a custom menu that looks nothing like a menu. You're going to have to create your own.&#x20;
+Electron has wonderful docs on native menus. But if you want a "menu" that looks nothing like a menu, you have to build it yourself.
 
-For this use-case, I created a function that creates a custom tray (the little Icon in the top right for macOS and bottom right for Windows). And assigns a window to it's location when clicked (or right-clicked).&#x20;
-
-This is an example of the complete function, but I will walk through it as well.&#x20;
+So I wrote a function that creates a tray icon (the little icon in the macOS menu bar) and opens a window right under it when you click:
 
 ```typescript
 const createCustomTray = ({ icon, clickWindow, rightClickWindow }: ICustomTray): Tray => {
@@ -113,6 +111,7 @@ const createCustomTray = ({ icon, clickWindow, rightClickWindow }: ICustomTray):
     const position = getWindowPosition(window)
     window.setPosition(position.x, position.y, false)
     window.show()
+    // Bring the window to whichever desktop (Space) is active, then pin it there
     window.setVisibleOnAllWorkspaces(true)
     window.focus()
     window.setVisibleOnAllWorkspaces(false)
@@ -127,17 +126,12 @@ const createCustomTray = ({ icon, clickWindow, rightClickWindow }: ICustomTray):
   }
 
   const defaultRightClick = (): void => {
-    const menu = [
-      {
-        role: 'quit',
-        accelerator: 'Command+Q'
-      } as const
-    ]
+    const menu = [{ role: "quit", accelerator: "Command+Q" } as const]
     tray.popUpContextMenu(Menu.buildFromTemplate(menu))
   }
 
-  tray.on('click', () => toggleWindow(clickWindow))
-  tray.on('right-click', () =>
+  tray.on("click", () => toggleWindow(clickWindow))
+  tray.on("right-click", () =>
     rightClickWindow ? toggleWindow(rightClickWindow) : defaultRightClick()
   )
 
@@ -145,35 +139,31 @@ const createCustomTray = ({ icon, clickWindow, rightClickWindow }: ICustomTray):
 }
 ```
 
-It takes an object with a mandatory ``icon`` and ``clickWindow`` and an optional ``rightClickMenu``. The icon is the image that goes in the tray, and the window is whatever you want your "menu" to be.&#x20;
+It takes an `icon` and a `clickWindow`, plus an optional `rightClickWindow`. The icon goes in the menu bar, and the window is whatever you want your "menu" to be. All it really does is center the window under the icon on click. Right-click opens a second window if you pass one, or a default menu with a quit option if you don't.
 
-All the function is really doing is opening the window at the location of the tray icon whenever its clicked. You can assign a separate window for right clicks if you want, but otherwise, it will have a default menu with a quit option.&#x20;
-
-The best thing about this function is that it can easily be refactored to not create a tray and make custom popup windows where you want. I needed a tray though 🤘🏼
-
-This is how its called in my main process
+Calling it from the main process:
 
 ```typescript
-const icon = nativeImage.createFromPath(join(__dirname, '../../resources/icon.png'))
+const icon = nativeImage.createFromPath(join(__dirname, "../../resources/icon.png"))
 const mainTray = createCustomTray({
   icon,
-  clickWindow: mainWindow
+  clickWindow: mainWindow,
 })
 ```
 
-## Starting to build the UI (omg I'm not using React 😱)
+With small changes, the same function can open custom popup windows anywhere, not just from a tray. I needed a tray though 🤘🏼
 
-SolidJS may not be React— but it's so close that I forgot I wasn't writing in React more than once. There are some subtle differences you need to look out for.&#x20;
+## Building the UI (omg I'm not using React 😱)
 
-- No destructuring props (Solid has utility functions to help with this)
+SolidJS is so close to React that I forgot I wasn't writing React more than once. The differences that bit me:
 
-- State is a function
+- **Don't destructure props.** It breaks reactivity. Solid has helpers for this instead.
+- **State is a function.** You read a signal by calling it: `track()`, not `track`.
+- **Components run once.** Only once. Ever. Signals update the DOM directly, so there's no re-rendering and no dependency arrays.
 
-- Every component runs one. Only once. Ever. (no dependency arrays!)
+Whenever I made a basic Solid mistake, the `plugin:solid/typescript` ESLint rules were there to set me straight.
 
-Whenever I made a basic Solid mistake, the ``plugin:solid/typescript`` ESlint rules where there to set me straight.&#x20;
-
-Here you can see just how close it is to React.
+Here's how close it looks to React:
 
 ```tsx
 const App: Component = () => {
@@ -189,9 +179,7 @@ const App: Component = () => {
 }
 ```
 
-The frontend is pretty basic in function. As shown above, it receives current track information from a listener subscribed to an ``IpcMainEvent`` (more to come on that) and uses basic prop drilling to pass it down. (Not a lot of frontend here, no good reason to build a context).
-
-This is the ``useTrackInfo`` function.&#x20;
+The frontend is simple. It gets the current track from the main process (more on that next) and passes it down through props. There's too little UI to justify a context.
 
 ```tsx
 const useTrackInfo = (): [Accessor<ITrack | null>, { isLoading: Accessor<boolean> }] => {
@@ -207,60 +195,95 @@ const useTrackInfo = (): [Accessor<ITrack | null>, { isLoading: Accessor<boolean
 }
 ```
 
-The ``window`` is where Electron steps in with the preload and allows you to subscribe API's to pass information back and forth between your renderer process and main process.&#x20;
-
-Before I get into that though, just want to show you one of the utilities that Solid provides for handling props without destructuring.&#x20;
+And here's the Solid helper for handling props without destructuring. `splitProps` takes the props and a list of the ones you want to use locally, and gives you back those plus everything else:
 
 ```tsx
 const Button: Component<IButton> = (props) => {
-  const [local, rest] = splitProps(props, ['tooltip', 'id'])
-  
+  const [local, rest] = splitProps(props, ["tooltip", "id"])
+
   const SVG = svgMap[local.id]
   return (
     <Tooltip tip={local.tooltip}>
       <ButtonWrapper {...rest}>
-        <SVG class={classNames({ flipped: props.id === 'next' })} />
+        <SVG class={classNames({ flipped: local.id === "next" })} />
       </ButtonWrapper>
     </Tooltip>
   )
 }
 ```
 
-Here you can see the ``splitProps`` function takes in ``props`` and an array of what props you want to use locally. You can then use those props locally and pass the rest however you want. It's just a fancy way to destructure.&#x20;&#x20;
+## Bridging the renderer and the main process
 
-## Bridging from the renderer to the main
-
-As mentioned above. For security reasons, the best way to pass information from the main process to the renderer is to create a context bridge in the preload.&#x20;
+That `window.spotifyApi` comes from Electron. The UI (the renderer process) shouldn't have direct access to Node or the Spotify client, which live in the main process. Instead, a preload script exposes a small, specific API to the page with `contextBridge`:
 
 ```typescript
-contextBridge.exposeInMainWorld('spotifyApi', {
-    getCurrentTrack: (callback) => ipcRenderer.on('spotify:send-track', callback),
-    updateSavedTrack: () => ipcRenderer.invoke('spotify:update-saved'),
-    nextTrack: () => ipcRenderer.invoke('spotify:next-track'),
-    prevTrack: () => ipcRenderer.invoke('spotify:prev-track'),
-    togglePlay: () => ipcRenderer.invoke('spotify:toggle-play')
-  })
-```
-
-This is the context bridge from above where you saw me calling ``window.spotifyApi`` to get the current track information.&#x20;
-
-The ``getCurrentTrack`` is an event listener that is invoked whenever the main process calls ``spotify:send-track`` and the rest are invoking their respective calls on the main process. This creates a two-way path for data exchange.&#x20;
-
-On the main process here, you can see where it is handling the call ``spotfy:update-saved``
-
-```typescript
-ipcMain.handle('spotify:update-saved', async () => {
-  const updatedTrack = await updateSavedTrack(spotifyApi)
-  updatedTrack && mainWindow.webContents.send('spotify:send-track', updatedTrack)
+contextBridge.exposeInMainWorld("spotifyApi", {
+  getCurrentTrack: (callback) => ipcRenderer.on("spotify:send-track", callback),
+  updateSavedTrack: () => ipcRenderer.invoke("spotify:update-saved"),
+  nextTrack: () => ipcRenderer.invoke("spotify:next-track"),
+  prevTrack: () => ipcRenderer.invoke("spotify:prev-track"),
+  togglePlay: () => ipcRenderer.invoke("spotify:toggle-play"),
 })
 ```
 
-It runs the ``updateSavedTrack`` function, and if successful, sends the updated track via the ``spotify:send-track`` call. Then, as we've seen, the frontend event listener picks that up and drills down all the new information. Easy peasy!&#x20;
+`getCurrentTrack` listens for track updates from the main process, and the rest ask the main process to do something. That gives you a path in both directions.
 
-Of course, there is more to it, but that is the basic functionality of creating a two-way data exchange between your backend and frontend.&#x20;
+On the main process side, here's the handler for `spotify:update-saved`:
 
-## Is any project ever really done?&#x20;
+```typescript
+ipcMain.handle("spotify:update-saved", async () => {
+  const updatedTrack = await updateSavedTrack(spotifyApi)
+  updatedTrack && mainWindow.webContents.send("spotify:send-track", updatedTrack)
+})
+```
 
-This is currently a functioning application and I literally use it every day, however, I can't quite call it done. And who knows if I ever will. I am really looking forward to refactoring the main process to reduce the size of the ``index.ts`` and maybe handle errors a bit better. But other than that, it does exactly what I need it to do and I don't have any complaints!&#x20;
+It saves (or unsaves) the track, then sends the updated track back on `spotify:send-track`, which the listener in the UI picks up. Easy peasy!
 
-Download link coming soon.
+## The whole point: adding to a playlist
+
+Saving a song to a playlist was the feature I actually built this for.
+
+The app doesn't check Spotify on a timer. Instead, when your mouse moves over the menu bar icon, the main process fetches the current track and builds a menu of your playlists. By the time you click, it's ready.
+
+Then there's duplicates. Spotify's own app asks if you want to add a song *anyway* when it's already in the playlist. I never want that. So the widget checks first, and if the song is already there, it skips the add and just tells you it's in:
+
+```typescript
+const handleClick = async (playlistId: string, currentUri: string): Promise<void> => {
+  try {
+    const res = await client.getPlaylistTracks(playlistId)
+    const isInPlaylist = res.body.items.some((item) => item.track?.uri === currentUri)
+    !isInPlaylist && client.addTracksToPlaylist(playlistId, [currentUri])
+    sendMessage(mainWindow, { message: "Added to Playlist" })
+  } catch (e) {
+    console.error(e)
+    sendMessage(mainWindow, { message: "Something went wrong", status: "error" })
+  }
+}
+```
+
+It's exactly what I wanted. It also has two bugs, which I only noticed while writing this. More on those next.
+
+## What I'd do differently
+
+It works, and it does exactly what I need. But looking back at it with a few more years of experience, here's what I'd change:
+
+- **Use PKCE and drop the client secret.** The app uses Spotify's standard authorization code flow, which needs the app's client secret. In a desktop app, that secret is bundled into code anyone can unpack, so it isn't secret. Apps that can't keep a secret should use the [authorization code flow with PKCE](https://developer.spotify.com/documentation/web-api/tutorials/code-pkce-flow), which Spotify supports for exactly this case.
+- **Encrypt the tokens.** I saved them with `electron-store`, which writes plain JSON to disk. Electron's [`safeStorage`](https://www.electronjs.org/docs/latest/api/safe-storage) encrypts them with the operating system's keychain instead.
+- **Refresh tokens based on when they expire.** I refresh on a fixed 45-minute timer, because Spotify's access tokens last an hour. Using the `expires_in` Spotify returns, and refreshing when a request gets a 401, would survive a laptop going to sleep.
+- **Don't pass Electron's event object to the page.** My preload hands the UI the raw IPC event. Electron's own docs recommend [passing only the data](https://www.electronjs.org/docs/latest/tutorial/ipc), like `(_event, track) => callback(track)`, so the page never sees more than it needs.
+- **Read every page, and await the add.** Spotify returns playlists and playlist tracks one page at a time, and I only ever read the first page. On a big playlist, the duplicate check misses songs past that page and adds them again. On top of that, the add isn't awaited, so "Added to Playlist" shows up before Spotify has answered, and a failed add never reaches the error message.
+- **Split up the main process.** Most of it lives in one `index.ts`, and the error handling is thin. Fine for a three-week side project, but it's the first thing I'd refactor before adding anything new.
+
+Notice a pattern? Almost none of that is about Electron or Solid. It's about **trust boundaries** and **edges**: what lives on the user's machine, what the page is allowed to see, what happens when a token runs out, and what happens when a list is longer than one page. That's the stuff I didn't think about on my first desktop app, and it's where I'd start looking today.
+
+## Then and now
+
+So, do I still use it? Nope. I don't really listen to music in my office anymore, so the widget quietly retired.
+
+And that download link I promised? It never shipped, and honestly, there was no reason to. It did what I needed, and I left it at that. Not every side project needs users.
+
+If I built it today, it would probably be Tauri, and it would take an afternoon, not three weeks. Electron made sense for me in 2023: I knew JavaScript, I didn't know Rust, and I wasn't using AI. Now, with AI and at least a base knowledge of Rust, the language barrier that kept me off Tauri is mostly gone, and its smaller, lighter apps make more sense for something this small.
+
+That's the real lesson, I think. **What you already know used to decide a lot of your stack.** With AI, it matters less, so you can pick the tool that fits the job instead of the one you're comfortable with. (Or the one you just want to play with. I won't judge. 😉)
+
+The app is macOS-only (the `open-url` event that catches the login redirect only exists on macOS), and the code is [on GitHub](https://github.com/jpwallace22/spotify-widget) if you want to poke around.

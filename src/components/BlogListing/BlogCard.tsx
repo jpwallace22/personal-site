@@ -49,6 +49,8 @@ const BlogCard: FC<BlogCardProps> = ({
               src={featuredImage.url}
               alt={featuredImage.alt || ""}
               fill
+              // one column, then two from md, then three from xl (BlogListing's grid)
+              sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
               className="rounded-t-lg object-cover"
             />
           </div>

@@ -1,141 +1,137 @@
 ---
-title: "React Web Worker Utilities for Frontend Performance "
+title: "Why Your React App Freezes (and How Web Workers Fix It)"
 subtitle: "Keeping the main thread free"
 publishDate: "2023-12-31"
-excerpt: "Use React Workers: A solution to transcend JavaScript's single-threaded limitations. Leveraging the Web Worker Web API, this package helps offload resource-intensive tasks to a dedicated background thread. These tasks can be executed in parallel, preserving the responsiveness of the user interface and ensuring smooth operation of other tasks on the primary thread.\n"
+excerpt: "You click a button and the whole page locks up. Here's why one heavy function can freeze your UI, how Web Workers fix it, the React hooks I built to make them painless, and when a worker is (and isn't) worth it."
 featuredImage:
   url: "/images/1704057554-download-1.png"
-  alt: "use react workers"
+  alt: "The use-react-workers logo: a black gear with the package name across it"
   width: 500
   height: 500
 seo:
-  title: "React Web Worker Utilities for Frontend Performance "
-  description: "JavaScript library designed to leverage the Web Worker API within React Hooks to execute resource-intensive functions without stalling the user interface. "
+  title: "Why your React app freezes (and how Web Workers fix it)"
+  description: "use-react-workers wraps the Web Worker API in React hooks, so heavy functions run off the main thread without freezing the UI. How to use it, and when a worker is worth it."
 ---
 
-Have you ever started to build a little utility and found yourself going down a rabbit hole? Well, that's exactly what brought me here. It started with wanting a quick and easy way to free up the main thread for a simple timer function and has ended as a [full-on npm package](https://www.npmjs.com/package/use-react-workers) to assist with using Web Workers in a React environment.&#x20;
+You click a button, and the whole page locks up. Spinners stop spinning, clicks do nothing, and you can't even scroll. A few seconds later everything snaps back like nothing happened.
 
-## The Web Worker API
+That's not a slow network or a React bug. It's one heavy function hogging the only thread your UI has.
 
-All the package **really** is is a way to wrap the [Web Workers API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) provided by Mozilla and present it in quick and easily consumable React Hooks. Web Workers go beyond something like async/await and utilize a completely separate thread. To quote Mozilla:&#x20;
+## Why the page freezes
+
+JavaScript in the browser runs your code, your rendering and your event handling on one main thread. `async`/`await` doesn't change that: it lets you *wait* without blocking, but a heavy calculation still runs on the main thread, and while it runs the page can't respond to anything.
+
+## Enter Web Workers
+
+[Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) fix that by giving you a real background thread. In MDN's words:
 
 > Web Workers are a simple means for web content to run scripts in background threads. The worker thread can perform tasks without interfering with the user interface.
 
-To put it in layman's terms— *you can run multiple functions and heavy calculations at the same time without slowing down the UI*. Pretty neat, yeah? The only downside to this is probably all of the boilerplate code and odd syntax you need to deal with. Luckily though, this should help!
+In plain terms: *you can run heavy calculations without slowing down the UI*. The downside is the boilerplate. You need a separate worker file, `postMessage` calls in both directions, and message events instead of return values.
 
-&#x20;Beyond just wrapping the Web Worker API and reducing boilerplate, there are some added features to make life a bit easier. Things like:&#x20;
+Have you ever started building a little utility and found yourself down a rabbit hole? I wanted a quick way to get a simple timer function off the main thread, and it ended as a [full-on npm package](https://www.npmjs.com/package/use-react-workers), `use-react-workers`. All it **really** does is wrap that boilerplate up in React hooks, with a few extras:
 
-- Ability to run compute-heavy functions <strong>without blocking UI </strong>(obviously)
+- Returns a **Promise** instead of message events (for the function hooks)
+- Works with any bundler, because it doesn't need a separate worker file
+- Strongly typed (**TypeScript first**)
+- Cleans up after itself: when a job finishes, the worker is terminated and its URL released
+- Exposes a controller with the worker's status and a `terminate()` function
 
-- Returns **Promise** instead of event messages (for certain hooks)
+## Getting started
 
-- Bundler agnostic
-
-- Strongly Typed (**Typescript first**)
-
-- Built-in clean-up and garbage collection
-
-- Exposed controller with statuses and other options
-
-## Getting Started
-
-There is more extensive (and up-to-date) documentation on the [official docs site](https://jpwallace22.github.io/use-react-workers/), but I'll give a basic breakdown of how to install and utilize some of the packages' utilities.  Since (as previously stated) this is an npm package you can install it with your preferred package manager of choice.&#x20;
+The [docs site](https://jpwallace22.github.io/use-react-workers/) has the full and current documentation, but here's the basic idea. Install it with your package manager of choice:
 
 ```bash
-# yarn
-yarn add use-react-workers
-
-# pnpm
-pnpm add use-react-workers
-
-# npm
 npm install use-react-workers
+# or: yarn add / pnpm add / bun add use-react-workers
 ```
 
-There are a couple of different hooks in the package depending on your use case, and I would recommend reading the docs to decide which hooks work best for current implementations, but I will be showing the ``useWorkerFunc`` hook in this demonstration. The ``useWorkerFunc`` hook exposes a function that offloads its computations to an isolated thread facilitated by a web worker and returns a promise for ease of consumption.
-
-You can import the ``useWorkerFunc`` hook into your project using the named import syntax.
+The package has a few hooks for different use cases (the docs cover which one fits). This post uses `useWorkerFunc`, which takes a function and gives you back a version of it that runs in a worker and returns a Promise.
 
 ```typescript
-import { useWorkerFunc } from 'use-react-hooks';
+import { useWorkerFunc } from "use-react-workers"
 ```
 
-Next, we are going to need to define a function that we want to offload to our Web Worker. For the sake of demonstration, I am going to use a function that famously takes forever to compute. The one and only [Fibonacci sequence](https://en.wikipedia.org/wiki/Fibonacci_sequence). This is just a compute-heavy function that calculates the nth number in the Fibonacci sequence using a recursive approach.
+Next we need something slow. For demonstration, I'm using a function that famously takes forever: calculating the nth number of the [Fibonacci sequence](https://en.wikipedia.org/wiki/Fibonacci_sequence) recursively.
 
 ```typescript
 function fibonacci(n: number): number {
-  return n <= 1 ? n : fib(n - 1) + fib(n - 2);
+  return n <= 1 ? n : fibonacci(n - 1) + fibonacci(n - 2)
 }
 ```
 
-We can then pass this function as an argument to our ``useWorkerFunc`` utility. The utility returns a new function that offloads to a worker thread. Easy as that!&#x20;
+Pass it to `useWorkerFunc`, and you get back a function that runs on a worker thread. Easy as that!
 
 ```typescript
-const [fibWorker] = useWorkerFunc(fibonacci);
+const [fibWorker] = useWorkerFunc(fibonacci)
 ```
 
-If you want, you can also expose the controller options from the 1st index of the return. That way you can see the status of your worker (idle, running, error, etc) as well as terminate if needed. The controller is useful, but not required in most cases.
+The second item in the returned array is a controller, if you want it. It tells you the worker's status (idle, running, error, and so on) and lets you terminate it. You won't need it in most cases.
 
 ```typescript
 const [fibWorker, { status, terminate }] = useWorkerFunc(fibonacci)
 ```
 
-Now that we have a function that runs on a separate thread, we just need to use it! Let's mock up a quick React Component that has a couple of buttons. One <strong>with </strong>the web worker fibonacci function and one without.
+## Complete demo
 
-## Complete Demo Code
+Here's a component with two buttons: one runs `fibonacci` in a worker, and one runs it on the main thread.
 
 ```tsx
-import React from 'react';
-import { useWorkerFunc } from 'use-react-workers';
+import { useWorkerFunc } from "use-react-workers"
 
 function fibonacci(n: number): number {
-  return n <= 1 ? n : fib(n - 1) + fib(n - 2);
+  return n <= 1 ? n : fibonacci(n - 1) + fibonacci(n - 2)
 }
 
 const MyCoolComponent = () => {
-  const [fibWorker] = useWorkerFunc(fibonacci);
+  const [fibWorker] = useWorkerFunc(fibonacci)
 
   const withWorker = async () => {
-    const result = await fibWorker(45); // Will not block the main thread 🥳
-    console.log(result); // 1134903170
-  };
+    const result = await fibWorker(45) // Will not block the main thread 🥳
+    console.log(result) // 1134903170
+  }
 
   const without = () => {
-    const result = fibonacci(45); // Main thread is blocked 😪
-    console.log(result); // 1134903170
-  };
+    const result = fibonacci(45) // Main thread is blocked 😪
+    console.log(result) // 1134903170
+  }
 
   return (
     <div>
-      <button onClick={withWorker}>
-        With Worker
-      </button>
-      <button onClick={without}>
-        Without Worker
-      </button>
+      <button onClick={withWorker}>With Worker</button>
+      <button onClick={without}>Without Worker</button>
     </div>
-  );
-};
+  )
+}
 ```
 
-Alright. Lots of code at once. Let's break down what's going on here real fast. Lines 1-9 are just repeats of what we have already done. They are importing the package, creating our heavy compute function, and building the web worker with the ``use-react-workers`` package.
+The main thing to notice is that `fibWorker` returns a **Promise**, so you `await` it.
 
-The rest is a demonstration of how you would use the ``fibWorker`` in comparison to the normal run-of-the-mill ``fibonacci``. The biggest thing to note that when using the ``fibWorker``, your response is going to be a promise! This means you need to use async/await.&#x20;
+Here's the same demo with some styles, the worker's status, and a spinning logo in the middle that stops whenever the UI is blocked. Clicking *Without Worker* freezes the page for several seconds while it calculates the 45th Fibonacci number:
 
-Below demonstrates the same code, but with some styles, a spinning logo in the middle to show when the UI is being blocked, and the status of the worker/return. When clicking on the without worker button, the UI freezes for several seconds while calculating the 45th digit of the fibonacci sequence.
+<Figure src="/videos/1704063556-ezgif-2-d7bad26bfc.mp4" poster="/videos/1704063556-ezgif-2-d7bad26bfc.jpg" alt="Demo: clicking Without Worker freezes the spinning logo for several seconds" width="544" height="550" />
 
-<Figure src="/videos/1704063556-ezgif-2-d7bad26bfc.mp4" poster="/videos/1704063556-ezgif-2-d7bad26bfc.jpg" alt="demo of the main thread being blocked" width="544" height="550" />
+Yeah, that's quite the freeze. Now the *With Worker* button:
 
-Yeah, that's quite the freeze right there. Let's see how it holds up when clicking the <em>With Worker </em>button.&#x20;
+<Figure src="/videos/1704063766-ezgif-2-996e3e0d01.mp4" poster="/videos/1704063766-ezgif-2-996e3e0d01.jpg" alt="Demo: clicking With Worker keeps the logo spinning while the result is calculated" width="544" height="550" />
 
-<Figure src="/videos/1704063766-ezgif-2-996e3e0d01.mp4" poster="/videos/1704063766-ezgif-2-996e3e0d01.jpg" alt="Demo the the main thread staying free" width="544" height="550" />
+**Much better!** The page stays responsive while the heavy work happens in the background.
 
-**Much better**! The user can still do whatever they need while offloading the heavy calculations to a background thread. Perfect! Think of all the possibilities.&#x20;
+If someone mashes the button while a job is running, the extra calls are rejected instead of piling up more workers. If you want several jobs in parallel, create another instance with `useWorkerFunc`.
 
-This implementation uses automatic garbage collection and clean-up. Meaning if the user mashed that button 80 times or clicked off the screen during load there is **nothing to worry about**. Sometimes you will want your utility to continue across multiple screens though. That's why there are multiple hooks and a decent amount of interface options for each of them. [The docs ](https://jpwallace22.github.io/use-react-workers/)have all the information.
+## When a worker is (and isn't) worth it
+
+Workers aren't free, and knowing the tradeoffs matters more than knowing the API.
+
+- **Your function has to be self-contained.** The hook turns your function into a string and runs it inside a new worker, so it can't see your imports, closures or anything else in the module. It only gets its arguments. If it needs a library, load it into the worker with the `remoteDependencies` option.
+- **Arguments and results are copied.** Everything crossing to and from a worker is copied with the [structured clone algorithm](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm). Sending a huge object can cost more time than you save. Functions, DOM nodes and class instances don't survive the trip. `ArrayBuffer`s are the exception: the hook *transfers* them to the worker instead of copying them.
+- **Starting a worker takes time.** By default, `useWorkerFunc` creates a new worker for every call and terminates it afterwards. For a few heavy calls, that's what you want. For lots of small calls, pass `autoTerminate: false` to keep one worker alive.
+- **There's no DOM in a worker.** Workers are for computation, not for touching the page.
+
+A good rule of thumb: reach for a worker when a single piece of synchronous work takes long enough to be noticed. The browser counts anything over 50 ms as a [long task](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming), which is a good threshold. Below that, the overhead usually isn't worth it. If the work is many small steps rather than one big one, splitting it up and yielding back to the browser in between can work just as well, with no worker needed.
 
 ## Wrap up
 
-The ``use-react-workers`` package is a JavaScript library designed to leverage the [Web Worker Web API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) seamlessly within React Hooks. It empowers you to execute **resource-intensive functions** without stalling the user interface. Its straightforward syntax, utilization of [Promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise), and multiple hooks ensure a smooth user AND developer experience.
+When your UI freezes, the question isn't "how do I make this async?" It's "what's hogging the main thread, and can it live somewhere else?" If the answer is one big, self-contained calculation, a worker is the fix. `use-react-workers` just makes it a one-liner: a Promise instead of message events, typed arguments and results, and cleanup when the job is done.
 
-If there are any questions about implementing the utilities, features request, or bugs, please feel free to reach out to me or cut an [issue in Github](https://github.com/jpwallace22/use-react-workers/issues/new/choose). I love to hear from people, I love to collaborate, and I love to help. Happy hacking!
+If you have questions, feature requests or bugs, reach out to me or open an [issue on GitHub](https://github.com/jpwallace22/use-react-workers/issues/new/choose). I love to hear from people, I love to collaborate, and I love to help. Happy hacking!

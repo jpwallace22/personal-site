@@ -18,4 +18,9 @@ describe("isPublished", () => {
     expect(isPublished(project(false), "production")).toBe(true)
     expect(isPublished(project(), "production")).toBe(true)
   })
+
+  it("drops drafts outside production when HIDE_DRAFTS is set", () => {
+    expect(isPublished(project(true), "development", true)).toBe(false)
+    expect(isPublished(project(false), "development", true)).toBe(true)
+  })
 })
