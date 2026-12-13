@@ -6,7 +6,7 @@ export default defineProject({
   subtitle: "Full stack electron app",
   heading: "Fullstack Electron App for the macOS",
   excerpt: mdx`
-    A macOS utility bar application for quickly accessing my most needed Spotify actions. This was a full stack project using Electron, Vite, and SolidJS. I particularly enjoy this project because it's a piece of software I use every day.&#x20;
+    A macOS utility bar application for quickly accessing my most needed Spotify actions. This was a full stack project using Electron, Vite, and SolidJS. I particularly enjoyed this project because it was a piece of software I used every day.
   `,
   body: mdx`
     **Problem**: I would be in the **ZONE** hammering out code and having a good time. I needed to save this song to a playlist! Sadly, finding my Spotify app and achieving this task would distract me and take me out of the zone.. womp, womp.&#x20;
@@ -18,9 +18,9 @@ export default defineProject({
   extraInformation: mdx`
     ### Key Points
 
-    - Full stack Electron-based macOS application (Linux and Windows coming soon)
+    - Full stack Electron-based macOS application
 
-    - Uses Auth0 and persists token with automatic refreshing
+    - Signs in with Spotify (OAuth) and keeps you signed in with automatic token refreshing
 
     - Buttery smooth animation using a perfect blend of CSS and Typescript
 
@@ -85,7 +85,7 @@ export default defineProject({
       },
       bgColor: "",
       body: mdx`
-        Using Electron with Vite I created a custom window that opens at the current mouse location with an event listener on the menu icon. This made for a composable way to get an extremely customizable "menu" from the menu bar.&#x20;
+        Using Electron with Vite I created a custom window that opens right under the menu bar icon when you click it. This made for a composable way to get an extremely customizable "menu" from the menu bar.&#x20;
       `,
     },
     {

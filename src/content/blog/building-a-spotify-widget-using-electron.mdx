@@ -2,7 +2,7 @@
 title: "Looking Back at My First Electron App"
 subtitle: "A Spotify widget: what worked, what didn't, and what I'd do differently"
 publishDate: "2023-03-20"
-excerpt: "My first Electron app was a macOS menu bar widget for Spotify. Here's how it works (auth, a tray window, and IPC between processes), the mistakes I made, and an honest review of the code with a few more years of experience."
+excerpt: "I built a Spotify widget for the macOS menu bar so I could save songs without leaving the zone. Honestly, I mostly wanted an excuse to play with Electron. Here's how it works, the mistakes I made, and an honest review of the code a few years later."
 featuredImage:
   url: "/images/1679359054-electron-spotify.jpg"
   alt: "The Electron and Spotify logos side by side"
@@ -13,13 +13,19 @@ seo:
   description: "Building a macOS Spotify widget with Electron, SolidJS and the Spotify Web API: auth, a custom tray window, IPC, and what I'd do differently."
 ---
 
-My first Electron app was a little Spotify widget that lives in the macOS menu bar: current track, album art, play/pause, skip, and a button to save the song. It does exactly what I need.
+I'd be in the **ZONE**, hammering out code, and a song would come on that I *needed* to save to a playlist. Finding the Spotify app and digging through its menus would pull me right out of it. Womp, womp. (If you've read my [Neovim post](/blog/how-neovim-made-me-fall-in-love-with-tech-again), you'll notice a theme: I *really* don't like getting pulled out of the zone.)
 
-This is how I built it, and then an honest code review of my past self. Spoiler: past me shipped a secret that wasn't secret. 😬 (For a quick tour of the app, check out its [project page](/projects/spotify-widget).)
+So I built a little widget that lives in the macOS menu bar. Click the icon and you get the current track and album art, with controls to save the song to your library or add it to a playlist, without ever leaving what you're doing. (For a quick tour, check out its [project page](/projects/spotify-widget).)
+
+Now, in the spirit of being honest: that problem was real, but it wasn't the main reason. **I wanted to play with Electron**, and I was looking for an excuse. Past me wrote this post like the tech choices followed from the problem. They didn't. The problem was the excuse.
+
+And that's fine! That's what side projects are for. But it's worth being upfront about, because "I wanted to learn X" and "X was the right tool" are different reasons, and it's easy to blur them together.
+
+So here's how I built it, and then an honest code review of my past self. Spoiler: past me shipped a secret that wasn't secret. 😬
 
 ## Choosing the stack
 
-I went back and forth between [Tauri](https://tauri.app/) and [Electron](https://www.electronjs.org/). Both have a lot to offer, but Tauri's backend is Rust, and my Rust skills just weren't up to par yet. Electron it was.
+Electron was the point, but I did go back and forth with [Tauri](https://tauri.app/) before committing to [Electron](https://www.electronjs.org/). Tauri's backend is Rust, and my Rust skills just weren't up to par yet. Electron it was.
 
 That choice has real tradeoffs beyond Rust, though. Tauri uses the system's built-in webview, so its apps are tiny. Electron ships its own copy of Chromium and Node with every app, which is a lot of weight for a menu bar widget. In return, Electron behaves the same everywhere and gives you the whole Node ecosystem. That mattered here: all my Spotify code is built on [`spotify-web-api-node`](https://github.com/thelinmichael/spotify-web-api-node), a Node library.
 
@@ -233,6 +239,30 @@ ipcMain.handle("spotify:update-saved", async () => {
 
 It saves (or unsaves) the track, then sends the updated track back on `spotify:send-track`, which the listener in the UI picks up. Easy peasy!
 
+## The whole point: adding to a playlist
+
+Saving a song to a playlist was the feature I actually built this for.
+
+The app doesn't check Spotify on a timer. Instead, when your mouse moves over the menu bar icon, the main process fetches the current track and builds a menu of your playlists. By the time you click, it's ready.
+
+Then there's duplicates. Spotify's own app asks if you want to add a song *anyway* when it's already in the playlist. I never want that. So the widget checks first, and if the song is already there, it skips the add and just tells you it's in:
+
+```typescript
+const handleClick = async (playlistId: string, currentUri: string): Promise<void> => {
+  try {
+    const res = await client.getPlaylistTracks(playlistId)
+    const isInPlaylist = res.body.items.some((item) => item.track?.uri === currentUri)
+    !isInPlaylist && client.addTracksToPlaylist(playlistId, [currentUri])
+    sendMessage(mainWindow, { message: "Added to Playlist" })
+  } catch (e) {
+    console.error(e)
+    sendMessage(mainWindow, { message: "Something went wrong", status: "error" })
+  }
+}
+```
+
+It's exactly what I wanted. It also has two bugs, which I only noticed while writing this. More on those next.
+
 ## What I'd do differently
 
 It works, and it does exactly what I need. But looking back at it with a few more years of experience, here's what I'd change:
@@ -241,8 +271,19 @@ It works, and it does exactly what I need. But looking back at it with a few mor
 - **Encrypt the tokens.** I saved them with `electron-store`, which writes plain JSON to disk. Electron's [`safeStorage`](https://www.electronjs.org/docs/latest/api/safe-storage) encrypts them with the operating system's keychain instead.
 - **Refresh tokens based on when they expire.** I refresh on a fixed 45-minute timer, because Spotify's access tokens last an hour. Using the `expires_in` Spotify returns, and refreshing when a request gets a 401, would survive a laptop going to sleep.
 - **Don't pass Electron's event object to the page.** My preload hands the UI the raw IPC event. Electron's own docs recommend [passing only the data](https://www.electronjs.org/docs/latest/tutorial/ipc), like `(_event, track) => callback(track)`, so the page never sees more than it needs.
-- **Split up the main process.** Most of it lives in one `index.ts`, and the error handling is thin. Fine for a weekend project, but it's the first thing I'd refactor before adding anything new.
+- **Read every page, and await the add.** Spotify returns playlists and playlist tracks one page at a time, and I only ever read the first page. On a big playlist, the duplicate check misses songs past that page and adds them again. On top of that, the add isn't awaited, so "Added to Playlist" shows up before Spotify has answered, and a failed add never reaches the error message.
+- **Split up the main process.** Most of it lives in one `index.ts`, and the error handling is thin. Fine for a three-week side project, but it's the first thing I'd refactor before adding anything new.
 
-Notice a pattern? Almost none of that is about Electron or Solid. It's about **trust boundaries**: what lives on the user's machine, what the page is allowed to see, and what happens when a token runs out. That's the stuff I didn't think about on my first desktop app, and it's where I'd start looking today.
+Notice a pattern? Almost none of that is about Electron or Solid. It's about **trust boundaries** and **edges**: what lives on the user's machine, what the page is allowed to see, what happens when a token runs out, and what happens when a list is longer than one page. That's the stuff I didn't think about on my first desktop app, and it's where I'd start looking today.
+
+## Then and now
+
+So, do I still use it? Nope. I don't really listen to music in my office anymore, so the widget quietly retired.
+
+And that download link I promised? It never shipped, and honestly, there was no reason to. It did what I needed, and I left it at that. Not every side project needs users.
+
+If I built it today, it would probably be Tauri, and it would take an afternoon, not three weeks. Electron made sense for me in 2023: I knew JavaScript, I didn't know Rust, and I wasn't using AI. Now, with AI and at least a base knowledge of Rust, the language barrier that kept me off Tauri is mostly gone, and its smaller, lighter apps make more sense for something this small.
+
+That's the real lesson, I think. **What you already know used to decide a lot of your stack.** With AI, it matters less, so you can pick the tool that fits the job instead of the one you're comfortable with. (Or the one you just want to play with. I won't judge. 😉)
 
 The app is macOS-only (the `open-url` event that catches the login redirect only exists on macOS), and the code is [on GitHub](https://github.com/jpwallace22/spotify-widget) if you want to poke around.
