@@ -1,29 +1,35 @@
 ---
-title: "React Web Worker Utilities for Frontend Performance"
+title: "Why Your React App Freezes (and How Web Workers Fix It)"
 subtitle: "Keeping the main thread free"
 publishDate: "2023-12-31"
-excerpt: "JavaScript runs your UI on one thread, so one heavy function can freeze the whole page. I built use-react-workers, a set of React hooks that move that work to a Web Worker and hand back a Promise. Here's how to use it, and when a worker is (and isn't) worth it."
+excerpt: "You click a button and the whole page locks up. Here's why one heavy function can freeze your UI, how Web Workers fix it, the React hooks I built to make them painless, and when a worker is (and isn't) worth it."
 featuredImage:
   url: "/images/1704057554-download-1.png"
   alt: "The use-react-workers logo: a black gear with the package name across it"
   width: 500
   height: 500
 seo:
-  title: "React Web Worker Utilities for Frontend Performance"
+  title: "Why your React app freezes (and how Web Workers fix it)"
   description: "use-react-workers wraps the Web Worker API in React hooks, so heavy functions run off the main thread without freezing the UI. How to use it, and when a worker is worth it."
 ---
 
-Have you ever started building a little utility and found yourself down a rabbit hole? That's exactly how this started. I wanted a quick way to get a simple timer function off the main thread, and it ended as a [full-on npm package](https://www.npmjs.com/package/use-react-workers) for using Web Workers in React.
+You click a button, and the whole page locks up. Spinners stop spinning, clicks do nothing, and you can't even scroll. A few seconds later everything snaps back like nothing happened.
 
-## Why workers?
+That's not a slow network or a React bug. It's one heavy function hogging the only thread your UI has.
+
+## Why the page freezes
 
 JavaScript in the browser runs your code, your rendering and your event handling on one main thread. `async`/`await` doesn't change that: it lets you *wait* without blocking, but a heavy calculation still runs on the main thread, and while it runs the page can't respond to anything.
+
+## Enter Web Workers
 
 [Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) fix that by giving you a real background thread. In MDN's words:
 
 > Web Workers are a simple means for web content to run scripts in background threads. The worker thread can perform tasks without interfering with the user interface.
 
-In plain terms: *you can run heavy calculations without slowing down the UI*. The downside is the boilerplate. You need a separate worker file, `postMessage` calls in both directions, and message events instead of return values. All the package **really** does is wrap that up in React hooks, with a few extras:
+In plain terms: *you can run heavy calculations without slowing down the UI*. The downside is the boilerplate. You need a separate worker file, `postMessage` calls in both directions, and message events instead of return values.
+
+Have you ever started building a little utility and found yourself down a rabbit hole? I wanted a quick way to get a simple timer function off the main thread, and it ended as a [full-on npm package](https://www.npmjs.com/package/use-react-workers), `use-react-workers`. All it **really** does is wrap that boilerplate up in React hooks, with a few extras:
 
 - Returns a **Promise** instead of message events (for the function hooks)
 - Works with any bundler, because it doesn't need a separate worker file
@@ -126,6 +132,6 @@ A good rule of thumb: reach for a worker when a single piece of synchronous work
 
 ## Wrap up
 
-`use-react-workers` puts the Web Worker API behind React hooks, so heavy functions run off the main thread and the UI keeps moving. You get a Promise back instead of message events, typed arguments and results, and cleanup when the job is done.
+When your UI freezes, the question isn't "how do I make this async?" It's "what's hogging the main thread, and can it live somewhere else?" If the answer is one big, self-contained calculation, a worker is the fix. `use-react-workers` just makes it a one-liner: a Promise instead of message events, typed arguments and results, and cleanup when the job is done.
 
 If you have questions, feature requests or bugs, reach out to me or open an [issue on GitHub](https://github.com/jpwallace22/use-react-workers/issues/new/choose). I love to hear from people, I love to collaborate, and I love to help. Happy hacking!
