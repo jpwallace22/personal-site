@@ -11,9 +11,15 @@ import type { Project } from "src/content/schema"
 /**
  * Drafts (projects and blog posts) show under `next dev` and are dropped from
  * production builds: no card, no link, and no page (its URL is a 404).
+ *
+ * HIDE_DRAFTS=true drops them under `next dev` too, to preview the site as it
+ * will ship (`task dev:prod`).
  */
-export const isPublished = (record: { draft?: boolean }, env = process.env.NODE_ENV) =>
-  !record.draft || env !== "production"
+export const isPublished = (
+  record: { draft?: boolean },
+  env = process.env.NODE_ENV,
+  hideDrafts = process.env.HIDE_DRAFTS === "true"
+) => !record.draft || (env !== "production" && !hideDrafts)
 
 /**
  * The order shown on the home page, which also drives the "Next Project" card

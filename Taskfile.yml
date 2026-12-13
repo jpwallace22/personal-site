@@ -29,6 +29,12 @@ tasks:
     cmds:
       - bun run dev
 
+  dev:prod:
+    desc: Dev server with drafts hidden, as production will show it
+    deps: [install]
+    cmds:
+      - HIDE_DRAFTS=true bun run dev
+
   build:
     desc: Production build
     deps: [install]
