@@ -2,7 +2,7 @@
 title: "Neovim Made Me Fall in Love With Tech"
 subtitle: "Again"
 publishDate: "2024-05-12"
-excerpt: "I was drifting into autopilot, adapting my workflow to my tools instead of the other way around. Switching to Neovim fixed that. Here's how I made the jump without tanking my productivity, and what it gave back."
+excerpt: "I was drifting into autopilot at work. Switching to Neovim put the fun back, and one simple trick let me learn it on real work without tanking my productivity (or blowing a deadline). Here's how I made the jump."
 featuredImage:
   url: "/images/1715536170-untitled-design-edited.png"
   alt: "The Neovim logo floating over a terminal window running Neovim"
@@ -26,6 +26,8 @@ That wasn't quite my routine yet, but I could feel it creeping up on me.
 
 Enter Neovim. "*A text editor? How is a text editor going to help?*" Fair question. But it put a dose of unexpected fun back into my work. Its keybindings turned ordinary editing into a puzzle worth getting good at, and every line felt like a small win. **What was once a daily grind became something I looked forward to.**
 
+This is the story of that switch, and the trick that let me learn Vim on real work without tanking my productivity (or blowing a deadline).
+
 <Figure src="/images/1715552731-1_justsmqrgpdaadwwt0rqag.png" alt="A bar graph of &quot;What gives people feelings of power&quot; with money, then status, and the biggest being &quot;using vim&quot;" width="800" height="606" />
 
 ## A (very) brief history
@@ -46,7 +48,7 @@ On top of that it adds what a modern editor needs: asynchronous jobs, so linting
 
 Then there's the plugin ecosystem, which caters to nearly every coder's fantasy. There are plugins that make navigating a codebase a breeze, and tools like [lazygit](https://github.com/jesseduffield/lazygit) that fit in so well they feel like they were always part of the plan. Together they make the editor distinctly yours.
 
-## The learning curve: steep but worth it
+## Switching without tanking my productivity
 
 Modal editing took getting used to. At first, flipping between normal, insert and visual modes felt like learning to drive stick in city traffic: clunky, a bit scary, and slower than what I had before.
 
@@ -97,7 +99,7 @@ I dove into Lua and Neovim's APIs to build a setup that **gets me into a flow st
 
 - **[LazyVim](https://www.lazyvim.org/)**: my starting point. It's a solid base camp of essential plugins and smart defaults, approachable but powerful enough for anything I throw at it.
   - The tradeoff: it adds to the learning curve, because you also have to learn how to override its built-in plugins and find your way around the LazyVim ecosystem.
-- **Language servers**: Neovim's built-in LSP client gives you the basics, like completion and real-time linting, plus Copilot (my company gave us Copilot).
+- **Language servers**: Neovim's built-in LSP client gives you the basics, like completion and real-time linting, plus Copilot (my company at the time gave us Copilot).
 - **Looks**: [lualine](https://github.com/nvim-lualine/lualine.nvim) for a customizable status line, [nvim-tree](https://github.com/nvim-tree/nvim-tree.lua) for a file explorer, and [bufferline](https://github.com/akinsho/bufferline.nvim) for tab-like buffers.
 
 Any IDE gives you the basics. The difference is that here you can change *everything*, down to forking a plugin and adjusting it if it doesn't quite fit.
