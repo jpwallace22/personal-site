@@ -6,7 +6,6 @@ import solana from "src/content/projects/solana"
 import spotifyWidget from "src/content/projects/spotify-widget"
 import thisSite from "src/content/projects/this-site"
 import webstacksUiLibrary from "src/content/projects/webstacks-ui-library"
-import type { Project } from "src/content/schema"
 
 /**
  * Drafts (projects and blog posts) show under `next dev` and are dropped from

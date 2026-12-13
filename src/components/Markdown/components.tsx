@@ -161,6 +161,8 @@ export const components = {
   h5: heading(5),
   h6: heading(6),
 
+  // A check for each top-level item; a nested list (ul ul) gets a plain dot
+  // instead. Both markers render and CSS picks one, so this needs no context.
   ul: ({ children }: { children?: ReactNode }) => (
     <ul className="ml-3">
       {blockChildren(children).map((child, i) => (
@@ -168,7 +170,11 @@ export const components = {
           <Icon
             id="check"
             size={16}
-            className="mt-2.5 flex-shrink-0 self-start text-purple-400 dark:text-primary-500"
+            className="mt-2.5 flex-shrink-0 self-start text-purple-400 dark:text-primary-500 [ul_ul_&]:hidden"
+          />
+          <span
+            aria-hidden
+            className="mt-[15px] hidden size-1.5 flex-shrink-0 self-start rounded-full bg-purple-400 dark:bg-primary-500 [ul_ul_&]:block"
           />
           {child}
         </li>
