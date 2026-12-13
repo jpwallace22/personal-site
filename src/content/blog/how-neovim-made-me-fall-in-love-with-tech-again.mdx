@@ -2,7 +2,7 @@
 title: "Neovim Made Me Fall in Love With Tech"
 subtitle: "Again"
 publishDate: "2024-05-12"
-excerpt: "I was drifting into autopilot at work. Switching to Neovim put the fun back, and one simple trick let me learn it on real work without tanking my productivity (or blowing a deadline). Here's how I made the jump."
+excerpt: "I was drifting into autopilot at work. Switching to Neovim put the fun back, and one simple trick let me learn it on real work without tanking my productivity. Two and a half years later, it's where I review the code my AI agents write."
 featuredImage:
   url: "/images/1715536170-untitled-design-edited.png"
   alt: "The Neovim logo floating over a terminal window running Neovim"
@@ -52,6 +52,8 @@ Then there's the plugin ecosystem, which caters to nearly every coder's fantasy.
 
 Modal editing took getting used to. At first, flipping between normal, insert and visual modes felt like learning to drive stick in city traffic: clunky, a bit scary, and slower than what I had before.
 
+The hardest part was right at the beginning: I just couldn't get into a flow state. Every edit took thought, and thinking about the editor means you're not thinking about the code.
+
 So I didn't switch cold turkey. I started with the [Vim extension for VS Code](https://marketplace.visualstudio.com/items?itemName=vscodevim.vim), so I could keep working in what I knew while I learned the bindings. Then I used [Settings Cycler](https://marketplace.visualstudio.com/items?itemName=hoovercj.vscode-settings-cycler) and [multi-command](https://marketplace.visualstudio.com/items?itemName=ryuta46.multi-command) to toggle Vim mode (with relative line numbers) on a single hotkey:
 
 ```json
@@ -77,7 +79,7 @@ So I didn't switch cold turkey. I started with the [Vim extension for VS Code](h
 
 I bound it to `ctrl + opt + cmd + v`. I did whatever I could in Vim mode, and when poop hit the fan, I switched back to my normal flow. **That escape hatch is the most useful trick in this post.** It let me learn on real work without betting a deadline on it.
 
-Day by day, what felt awkward became second nature (*and I was looking at my keyboard less*). Eventually the limits of the extension were slowing me down more than Vim was, and it was time to spread my wings:
+Day by day, what felt awkward became second nature (*and I was looking at my keyboard less*). I honestly can't tell you what made it click. It just did. Eventually the limits of the extension were slowing me down more than Vim was, and it was time to spread my wings:
 
 ```shell
 brew install neovim
@@ -85,9 +87,9 @@ brew install neovim
 
 With a flexible config and plenty of videos, I started tailoring the editor to my workflow. I added completion that anticipates what I'm typing ([nvim-cmp](https://github.com/hrsh7th/nvim-cmp)) and automated the boring parts, like autocommands that sync my dotfiles with [chezmoi](https://www.chezmoi.io/) whenever I save them.
 
-I still jumped back to VS Code now and then while I learned the basics. Then one day I closed it... **and just never opened it again**.
+I still jumped back to VS Code now and then while I learned the basics. Then, a couple of months later, I switched jobs. When I set up the new laptop, I just... didn't install VS Code. **I haven't had it installed since.**
 
-<Figure src="/images/1715557618-screenshot-2024-05-12-at-4-46-30-pm.png" alt="My Neovim setup" width="2040" height="1527" />
+<Figure src="/images/1715557618-screenshot-2024-05-12-at-4-46-30-pm.png" alt="My Neovim setup in 2024" width="2040" height="1527" />
 
 ## Tailoring it to me
 
@@ -95,24 +97,44 @@ The real charm of Neovim is how it bends to you. Over time, it ends up shaped li
 
 I dove into Lua and Neovim's APIs to build a setup that **gets me into a flow state quicker, and keeps me there longer**. Whether it was task management or themes and keybindings, the customizing turned my editor from functional to *FUN*ctional.
 
-### Some of the basics
+### Where I started
 
-- **[LazyVim](https://www.lazyvim.org/)**: my starting point. It's a solid base camp of essential plugins and smart defaults, approachable but powerful enough for anything I throw at it.
+- **[LazyVim](https://www.lazyvim.org/)**: a solid base camp of essential plugins and smart defaults, approachable but powerful enough for anything I threw at it.
   - The tradeoff: it adds to the learning curve, because you also have to learn how to override its built-in plugins and find your way around the LazyVim ecosystem.
-- **Language servers**: Neovim's built-in LSP client gives you the basics, like completion and real-time linting, plus Copilot (my company at the time gave us Copilot).
+- **Language servers**: Neovim's built-in LSP client gives you the basics, like completion and real-time linting.
 - **Looks**: [lualine](https://github.com/nvim-lualine/lualine.nvim) for a customizable status line, [nvim-tree](https://github.com/nvim-tree/nvim-tree.lua) for a file explorer, and [bufferline](https://github.com/akinsho/bufferline.nvim) for tab-like buffers.
 
-Any IDE gives you the basics. The difference is that here you can change *everything*, down to forking a plugin and adjusting it if it doesn't quite fit.
+The specific plugins have changed a lot since then, and they'll keep changing. That's kind of the point. Any IDE gives you the basics. Here you can change *everything*, down to forking a plugin if it doesn't quite fit.
+
+The bigger win was understanding **how** it all works. When you wire up a language server yourself, you learn what a language server actually is. When you live in a terminal multiplexer like [tmux](https://github.com/tmux/tmux), you stop thinking in editor windows and start thinking in sessions. I really enjoy a multiplexer. That understanding sticks around long after any one plugin is gone.
 
 ## If you want to try it
 
 1. **Learn the bindings where you already are.** Use a Vim extension in your current editor, and give yourself a hotkey to turn it off.
 2. **Start from a distribution** like LazyVim instead of an empty config, and accept that you'll have to learn how it works too.
 3. **Make the switch when the extension is what's slowing you down**, not before.
+4. **Don't force it.** If it's not fun, don't do it. I know plenty of engineers better than me who tried it and went back to a mouse. That's fine! The point is enjoying your tools, not suffering through them.
+
+## Two (and a half) years later
+
+<Figure src="/images/1797192400-two-years-later.webp" alt="A cartoon title card reading &quot;Two Years Later...&quot;" width="516" height="387" />
+
+I first wrote this in May 2024. So, did it stick?
+
+Yes. Neovim is still my daily driver, and it **did** make me faster. Some of that came from just getting good at it. But the bigger jump came when I combined it with AI.
+
+An open source editor that you configure with code turns out to be the perfect editor for the AI era. AI can adapt it, extend it and fix it on the fly. I'll ask Claude for a keymap that does exactly what I want, and it writes the Lua in about a minute. That's not hypothetical: it's how I built the plugin I'm about to show you.
+
+My setup today is all terminal: [tmux](https://github.com/tmux/tmux), [Herdr](https://herdr.dev), Neovim and [Claude Code](https://www.anthropic.com/claude-code). I run my agents in Herdr, which manages several coding agents at once and shows me which ones are working and which are waiting on me. Neovim sits right next to them. As an agent makes changes, they show up in the buffer I have open, and I review as it goes:
+
+- See a line that looks off? `<leader>hc` leaves a comment on it. I can leave as many as I want.
+- Done reviewing? `<leader>hs` sends all of that feedback straight back to Claude to iterate on.
+
+That's a small Herdr plugin I made (with Claude, of course) for my own workflow. The funny thing is that with an AI-first workflow, I spend less time *writing* code in an editor than I used to. Neovim has become where I **read** it, and an editor I can bend to that job in a minute is exactly what I need. That workflow deserves its own post.
 
 ## A renewed love for tech
 
-Neovim did more than revamp my workflow. It brought back my love of writing code. Every time I zone out and dig into a repo, I'm not only building something, I'm refining the tool I build it with.
+Neovim did more than revamp my workflow. It brought back my love of building things. Every time I zone out and dig into a repo, I'm not only building something, I'm refining the tool I build it with.
 
 It feels like the early days again, when every challenge was an adventure and every solved problem was a win. I have that rush back: the joy of making something great from nothing, for no reason other than wanting to.
 
