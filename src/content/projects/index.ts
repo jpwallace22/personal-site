@@ -9,11 +9,11 @@ import webstacksUiLibrary from "src/content/projects/webstacks-ui-library"
 import type { Project } from "src/content/schema"
 
 /**
- * Drafts show under `next dev` and are dropped from production builds: no
- * card, no "Next Project" link, and no page (its URL is a 404).
+ * Drafts (projects and blog posts) show under `next dev` and are dropped from
+ * production builds: no card, no link, and no page (its URL is a 404).
  */
-export const isPublished = (project: Project, env = process.env.NODE_ENV) =>
-  !project.draft || env !== "production"
+export const isPublished = (record: { draft?: boolean }, env = process.env.NODE_ENV) =>
+  !record.draft || env !== "production"
 
 /**
  * The order shown on the home page, which also drives the "Next Project" card

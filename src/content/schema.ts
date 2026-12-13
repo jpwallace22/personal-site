@@ -111,9 +111,11 @@ export interface BlogPost {
   headings: Heading[]
   /**
    * Keeps the post out of search results and the sitemap while leaving it
-   * reachable and linked, for drafts and scratch posts.
+   * reachable and linked, for scratch posts.
    */
   noindex?: boolean
+  /** Shown under `next dev` only: left out of production builds entirely. */
+  draft?: boolean
 }
 
 /** What a listing card needs. A post minus its body. */
