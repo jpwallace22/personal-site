@@ -1,3 +1,10 @@
+## [1.20.1](https://github.com/jpwallace22/personal-site/compare/v1.20.0...v1.20.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **markdown:** stop the list dot from turning the about section purple ([#220](https://github.com/jpwallace22/personal-site/issues/220)) ([d29761c](https://github.com/jpwallace22/personal-site/commit/d29761c139d560994f53c565ed21a74e5a2c6d5b))
+
 # [1.20.0](https://github.com/jpwallace22/personal-site/compare/v1.19.8...v1.20.0) (2026-12-11)
 
 
