@@ -174,7 +174,7 @@ export const components = {
           />
           <span
             aria-hidden
-            className="mt-[15px] hidden size-1.5 flex-shrink-0 self-start rounded-full bg-purple-400 dark:bg-primary-500 [ul_ul_&]:block"
+            className="mt-[15px] hidden size-1.5 flex-shrink-0 self-start rounded-full bg-current text-purple-400 dark:text-primary-500 [ul_ul_&]:block"
           />
           {child}
         </li>
