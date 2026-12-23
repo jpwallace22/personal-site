@@ -9,18 +9,20 @@ import ProjectListing from "@components/ProjectsListing"
 import ScrollingSwitchbackComponent from "@components/ScrollingSwitchback"
 import Switchback from "@components/Switchback"
 import { getNextProject, getProject } from "src/content"
+import { showDrafts } from "src/drafts/showDrafts"
 
 interface ProjectPageProps {
   slug?: string
 }
 
 const ProjectPage: FC<ProjectPageProps> = async ({ slug }) => {
-  const templateProject = getProject(slug)
+  const drafts = await showDrafts()
+  const templateProject = getProject(slug, drafts)
   if (!templateProject || !slug) {
     return notFound()
   }
 
-  const nextProject = getNextProject(slug)
+  const nextProject = getNextProject(slug, drafts)
   const { title, subtitle, heading, bannerImage, body, techStack, switchbacks, extraInformation } =
     templateProject
 

@@ -130,6 +130,8 @@ export interface Project {
   extraInformation: string
   excerpt: string
   bannerImage: Image
+  /** For the projects list, where text covers part of the image. Falls back to the banner. */
+  cardImage?: Image
   techStack: Tech[]
   switchbacks: Switchback[]
   seo: Seo

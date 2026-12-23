@@ -3,6 +3,7 @@ import Footer from "@components/Footer"
 import JsonLd from "@components/JsonLd"
 import { blogPostingSchema, breadcrumbSchema, graph } from "@components/JsonLd/schemas"
 import { getBlogPost, getBlogSlugs } from "src/content"
+import { showDrafts } from "src/drafts/showDrafts"
 import BlogPost from "src/template/BlogDetails"
 import renderMetadata from "src/template/renderMetadata"
 
@@ -14,7 +15,7 @@ type Params = {
 
 export const generateMetadata = async ({ params }: Params): Promise<Metadata> => {
   const { slug } = await params
-  const post = getBlogPost(slug)
+  const post = getBlogPost(slug, await showDrafts())
 
   return renderMetadata({
     path: `/blog/${slug}`,
@@ -31,7 +32,7 @@ export const generateStaticParams = async () => {
 
 const BlogPostPage = async ({ params }: Params) => {
   const { slug } = await params
-  const post = getBlogPost(slug)
+  const post = getBlogPost(slug, await showDrafts())
 
   return (
     <>

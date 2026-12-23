@@ -4,6 +4,7 @@ import ProjectListing from "@components/ProjectsListing"
 import Switchback from "@components/Switchback"
 import { getAllProjectCards } from "src/content"
 import { mdx } from "src/content/schema"
+import { showDrafts } from "src/drafts/showDrafts"
 import renderMetadata from "src/template/renderMetadata"
 
 export const metadata: Metadata = renderMetadata({
@@ -15,7 +16,7 @@ export const metadata: Metadata = renderMetadata({
   },
 })
 
-const ProjectsIndex = () => (
+const ProjectsIndex = async () => (
   <>
     <Switchback
       heading="The Work"
@@ -26,7 +27,7 @@ const ProjectsIndex = () => (
         A curated collection of endeavors that blend my passion for software engineering with both professional and leisure pursuits. From innovative work solutions to whimsical experiments, each one is a record of something I set out to build.
       `}
     />
-    <ProjectListing heading="All Projects" cards={getAllProjectCards()} />
+    <ProjectListing heading="All Projects" cards={getAllProjectCards(await showDrafts())} />
     <Footer />
   </>
 )

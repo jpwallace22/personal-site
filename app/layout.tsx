@@ -2,11 +2,13 @@ import "src/styles/global.css"
 import { Metadata } from "next"
 import { Darker_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google"
 import { BackgroundGrid } from "@molecules/BackgroundGrid"
+import DevPanel from "@components/DevPanel"
 import GlobalNav from "@components/GlobalNav"
 import GoogleAnalytics from "@components/GoogleAnalytics"
 import JsonLd from "@components/JsonLd"
 import { graph, personSchema, websiteSchema } from "@components/JsonLd/schemas"
 import { SITE_NAME, SITE_URL, siteUrl } from "src/content/site"
+import { showDrafts } from "src/drafts/showDrafts"
 import renderMetadata from "src/template/renderMetadata"
 
 const darkerGrotesque = Darker_Grotesque({
@@ -50,7 +52,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
@@ -62,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BackgroundGrid />
         {children}
         <GoogleAnalytics />
+        <DevPanel drafts={await showDrafts()} />
       </body>
     </html>
   )

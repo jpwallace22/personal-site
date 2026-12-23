@@ -3,6 +3,7 @@ import Footer from "@components/Footer"
 import JsonLd from "@components/JsonLd"
 import { breadcrumbSchema, graph, projectSchema } from "@components/JsonLd/schemas"
 import { getProject, getProjectSlugs } from "src/content"
+import { showDrafts } from "src/drafts/showDrafts"
 import ProjectPage from "src/template/Project"
 import renderMetadata from "src/template/renderMetadata"
 
@@ -14,7 +15,7 @@ type Params = {
 
 export const generateMetadata = async ({ params }: Params): Promise<Metadata> => {
   const { slug } = await params
-  const project = getProject(slug)
+  const project = getProject(slug, await showDrafts())
 
   return renderMetadata({
     path: `/projects/${slug}`,
@@ -29,7 +30,7 @@ export const generateStaticParams = async () => {
 
 const Page = async ({ params }: Params) => {
   const { slug } = await params
-  const project = getProject(slug)
+  const project = getProject(slug, await showDrafts())
 
   return (
     <>

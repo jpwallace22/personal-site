@@ -8,8 +8,9 @@ import TrustBar from "@components/TrustBar"
 import { getFeaturedBlogPosts, getFeaturedProjects } from "src/content"
 import { mdx } from "src/content/schema"
 import { testimonials } from "src/content/testimonials"
+import { showDrafts } from "src/drafts/showDrafts"
 
-const Home = () => (
+const Home = async () => (
   <>
     <StaticHero />
     <TrustBar />
@@ -42,7 +43,7 @@ const Home = () => (
       headingAs="h2"
       sectionId="homepage-projects"
       bgColor=""
-      cards={getFeaturedProjects()}
+      cards={getFeaturedProjects(await showDrafts())}
       body={mdx`
         This section showcases a curated collection of endeavors that blend my<strong> passion</strong> for software engineering with both professional and leisure pursuits. From *innovative work solutions to whimsical experiments*, each project is a testament to my dedication to exploring the vast possibilities of technology (or just building things I want). This is not just a reflection of my skills but a journey through the challenges I've embraced and the fun I've had along the way. 🙌🏼
       `}

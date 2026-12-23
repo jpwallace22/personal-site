@@ -7,6 +7,11 @@ const config = {
   pageExtensions: ["ts", "tsx", "mdx"],
   reactCompiler: true,
   reactStrictMode: true,
+  // Posts are read from disk per request when drafts are on, so the deployed
+  // functions need the files.
+  outputFileTracingIncludes: {
+    "/**": ["./src/content/blog/**"],
+  },
   redirects: async () => [
     {
       source: "/resume",
