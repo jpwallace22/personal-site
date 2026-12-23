@@ -1,3 +1,10 @@
+# [1.21.0](https://github.com/jpwallace22/personal-site/compare/v1.20.1...v1.21.0) (2026-12-23)
+
+
+### Features
+
+* dev panel for drafts, the Juno drafts, and site fixes ([#221](https://github.com/jpwallace22/personal-site/issues/221)) ([9aedb61](https://github.com/jpwallace22/personal-site/commit/9aedb61f44d123a48b8d80f6ce8e828beb803cae))
+
 ## [1.20.1](https://github.com/jpwallace22/personal-site/compare/v1.20.0...v1.20.1) (2026-12-14)
 
 
