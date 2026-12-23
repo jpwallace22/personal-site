@@ -78,6 +78,7 @@
     "typescript": "^5.3.3"
   },
   "resolutions": {
+    "domutils": "^4.1.2",
     "svg-spreact/svgo": "^2.8.4",
     "@semantic-release/npm": "link:./lib/release/npm-stub"
   },
