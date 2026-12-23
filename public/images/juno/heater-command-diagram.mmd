@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant P as iPhone
+  participant S as Server
+  participant H as Hub
+  participant V as Heater
+  P->>S: Turn on
+  S->>H: Turn on
+  H->>V: Turn on
+  loop for up to 8 s
+    H->>V: Read the state
+    V-->>H: Current state
+  end
+  H-->>S: It worked (or why it didn't)
+  S-->>P: It worked (or why it didn't)
+  Note over P,H: If the van is offline, the command fails right away and is never saved

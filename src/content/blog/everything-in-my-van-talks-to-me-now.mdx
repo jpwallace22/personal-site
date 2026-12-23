@@ -1,0 +1,352 @@
+---
+draft: true
+title: "Everything in My Van Talks to Me Now"
+subtitle: "Building Juno: iPhone, Apple Watch, ESP32 and Cloudflare"
+publishDate: "2026-12-21"
+excerpt: "I built one system to read and control every device in my camper van: an ESP32 hub with a touchscreen, an iPhone app, an Apple Watch app, push notifications and a small Cloudflare backend. This is the full write-up, from working out the Bluetooth protocols to keeping it running on the road."
+featuredImage:
+  url: "/images/juno/juno-header.jpg"
+  alt: "The Juno app icon: an illustrated white camper van on a yellow background"
+  width: 2400
+  height: 1260
+seo:
+  title: "Everything in my van talks to me now: building Juno"
+  description: "How I built Juno: reading six devices with no SDK, an ESP32-S3 touchscreen hub, an iPhone and Apple Watch app, push notifications and a Cloudflare backend for my camper van."
+---
+
+{/*
+  DRAFT. Images are placeholders: van photos, real screenshots, and exports
+  from the Juno design canvas. Anything that moves is an .mp4 via <Figure>.
+  Before publishing, scrub: server URL and tokens, device IDs and Bluetooth
+  addresses, the Victron key, the van's location (incl. heater altitude),
+  Wi-Fi names.
+*/}
+
+It started by the fact that there are six devices in my van that I check on a regular basis: the battery, charge controller, velit gasoline heater, propane level, the fridge and Starlink, (maxxair fan coming soon once I get the right hardware). Each one of these sensors comes from a different company and each one has its own novel app. They pretty much all work over Bluetooth one way or another, which means I also have to be in or near the van to use them.
+
+What I wanted was pretty simple... at first. I wanted to see everything in one place, control the heater/fan remotely, and get a notification of any abnormalities when I was away (most likely with my dog in the van too). My partner and I use the van to travel around the country hiking, biking, and climbing. We may live out of her for a couple weeks at a time or it might just be a weekend in the woods, but regardless of where or for how long, we always bring our dog. 
+
+So, with all of this in mind I built **Juno** (named for the van). Juno (the app) consist a hub with a 7″ touchscreen in the van that reads every device around the clock. My iPhone and Apple Watch get their data from the hub, over Bluetooth when I'm within range and through a small Cloudflare server when I'm not. If something needs my attention (battery low, etc), I get a push notification.
+
+<Figure src="/images/juno/placeholder-hub-on-wall.svg" alt="Placeholder: the hub's screen in the van" width="1200" height="630" />
+
+It's about 20,000 lines of Swift, C++, TypeScript and Go, and it took about three weeks of iterations and upgrades to get where I am now. And of course, I built it with an AI coding agent, which is a big part of how one person covers that much ground in that time. I'll get into how that worked further down.
+
+This is the full write-up. For the TL;DR with more pictures, check out the [project page](/projects/juno).
+
+## Reading six devices with no SDK
+
+None of these devices come with an SDK, so before I built anything I needed to know if I could *even read them*. I wrote a small Bluetooth probe in Go that runs on my Mac, sat in the van with my laptop and started with the solar controller, the battery and the heater (the three I was least sure about). **All three worked on the first day.**
+
+If you're thinking about a project like this, I'd start the same way. A little command line tool that prints raw bytes is so much faster to work with than an app, and I ended up using mine for the entire project.
+
+<Figure src="/images/juno/probe.png" alt="The Go probe in a terminal: raw bytes sent to the heater, the bytes it sent back, and what they mean" width="1836" height="888" />
+
+I also wasn't starting from zero. Victron documents its protocol, the fridge sensor uses an open format called [BTHome](https://bthome.io/format/), and other people had already figured out a lot of the rest and put it online for free. This would have taken me a whole lot longer without them.
+
+The solar controller, propane sensor and fridge sensor are the easy ones because **they just broadcast their readings**. You listen for the Bluetooth advertisement, decode it, and never have to connect to anything. The solar controller does encrypt its broadcasts though (AES-128 in counter mode), with a key you can copy out of Victron's app. [victron-ble](https://github.com/keshavdv/victron-ble) is a great reference if you want to do the same.
+
+What I didn't expect was that Apple's CryptoKit doesn't support counter mode. Luckily it's pretty easy to build yourself if you have basic AES. You encrypt a counter, XOR the result with the data, add one to the counter and move on to the next block. This is the C++ version that runs on the hub now:
+
+```cpp
+bool aesCtr(const uint8_t* in, size_t n, uint8_t* out, const uint8_t key[16], uint16_t iv) {
+    // The broadcast includes a 2-byte IV. The rest of the counter starts at zero.
+    uint8_t counter[16] = {uint8_t(iv & 0xFF), uint8_t(iv >> 8)};
+    uint8_t ks[16];
+    for (size_t off = 0; off < n; off += 16) {
+        // Encrypt the counter to get 16 bytes of keystream
+        if (!aes128EncryptBlock(key, counter, ks)) return false;
+        // XOR the keystream with the encrypted data
+        for (size_t i = 0; i < 16 && off + i < n; i++) out[off + i] = in[off + i] ^ ks[i];
+        // Add one to the counter (little-endian, 128 bits)
+        for (int i = 0; i < 16; i++)
+            if (++counter[i] != 0) break;
+    }
+    return true;
+}
+```
+
+The [propane sensor](https://mopeka.com/product/mopeka-pro-check-sensor/) sticks to the bottom of the tank and uses ultrasound to measure how deep the liquid is. The speed of sound in propane changes with temperature, so the raw number has to be corrected with the temperature the sensor sends along with it (thankfully [ESPHome](https://esphome.io/) already had the formula). It also rates the quality of its own readings, so Juno ignores the bad ones and holds on to the last good one.
+
+The battery and the heater are a different story. You have to connect, send a request and wait for a reply, and they each only accept **one** connection at a time. That one limitation ended up deciding a lot of how Juno works, so keep it in mind.
+
+For the battery, [aiobmsble](https://github.com/patman15/aiobmsble) and [esphome-redodo-bms](https://github.com/csabaala/esphome-redodo-bms) had most of it mapped out already. **I still compared every value** to what Redodo's own app was showing me, since their battery isn't necessarily *my* battery.
+
+For something like the pack voltage, it had to match the app and also match all four cell voltages added together before I trusted it.
+
+The heater needed the most care, because I wanted to *control* it and not just read it (and it burns gasoline a few feet from where I sleep). The only source I could find was [velit-ble](https://github.com/dwestcott/velit-ble), which had been tested on a single firmware version.
+
+So I started with read-only requests and made sure everything that came back made sense. The temperatures use a different offset depending on whether the heater is set to Celsius or Fahrenheit, so I checked those against a real thermometer. Once I trusted the readings I moved on to the commands and tested each one on the real heater: start, stop, change mode and set the temperature. 
+
+Starlink is the odd one out since it doesn't use Bluetooth for any of this. The dish has an unofficial gRPC API on its local network, and it'll actually **describe its own messages** if you ask it to (that's gRPC reflection, and it saved me a lot of guessing).
+
+I only needed a handful of fields, so I skipped the protobuf library and decoded them directly. That gets me the current status plus the last 15 minutes of latency, dropped packets, power use and outages, and since it never leaves the van it doesn't use any of my precious (and expensive) Starlink data.
+
+## Moving it onto a hub
+
+The first version of Juno was just an iPhone app that read all of the devices directly. It worked, and it replaced the pile of apps while I was in the van. But it only solved *half* the problem. If I want history, notifications or remote control, **something has to be in the van listening all the time**, and my phone leaves when I do.
+
+An ESP32-S3 is perfect for that. It's cheap, it has Wi-Fi and Bluetooth built in, and it barely uses any power. I started with a bare dev board I had laying around to prove it out, then moved to a Waveshare board that has the ESP32-S3 and a 7″ touchscreen all in one, so the hub could be the display on the wall too.
+
+I did look at some nicer, higher resolution screens but I stuck with 800×480 because that's the most Espressif has tested on this chip with Wi-Fi and Bluetooth running at the same time, and I need both of them running all the time. The newer ESP32-P4 can push more pixels, but it needs a second chip for the radio, and that was more hardware than I wanted to deal with.
+
+I decided if I'm going to get a fancy board, I should also add a couple of readings that nothing in the van could give me: the air quality, and whether I'm parked level.
+
+So I picked up an `SCD41`, which measures CO₂ (and temperature and humidity), and an `MPU-6050` accelerometer for the tilt. Both of them use I2C, where all of the chips share **the same two wires** and each one has its own address. The board only has one I2C socket, so I soldered the two sensors together in a chain, plugged that into the socket and mounted them to the back of the board.
+
+<Figure src="/videos/juno-i2c-sensors.mp4" poster="/videos/juno-i2c-sensors.jpg" alt="The back of the hub with the two sensors wired in a chain, then the screen showing live accelerometer readings as the hub tilts" width="500" height="677" />
+
+Did I botch the solder job at first? Yes. At one point the entire bus froze and took *the touchscreen* down with it, because the touch controller is on those same two wires. I had (slightly) shorted the accelerometer, and it was holding the data line low so nothing else could talk.
+
+Oh, and **insulate your solder joints!** Mine touched the metal back of the screen and shorted the bus once. Nothing was damaged, but I didn't even realize what was going on for an embarassing amount of time.
+
+With that sorted out, the hub had everything it needed. It saves a reading every minute and keeps a full week of them in memory, which only takes up about 270 KB.
+
+## Keeping up with Starlink
+
+The van gets its internet from Starlink, which I named the Space Beam in the app because of course I did. It pulls somewhere between 15 and 40 watts, and that adds up when you're living off a battery. If I'm leaving the van, want to keep an eye on things, and we've been getting decent sun, I leave it on. Otherwise it's usually off when I'm not working or watching Jeopardy, so the hub has to do its job either way.
+
+Once a minute the hub looks for the Starlink network. When it shows up, the hub connects to my server over a WebSocket and uploads whatever the server missed. (The hub has to be the one to connect, because Starlink doesn't give the van a public address that my server could reach. Once that connection is open it works in both directions, so that's also how a command from my phone gets back to the van.)
+
+When I turn the dish off, the hub shuts off its Wi-Fi and just keeps recording. I tested it by killing Starlink in the middle of a run and checking the history afterward, and **there wasn't a single gap**.
+
+The server is a Cloudflare Worker with one Durable Object, which is basically a tiny program with its own SQLite database. It holds the latest readings, 30 days of history and the logs, and passes messages back and forth between the hub and my phone. Durable Objects can go to sleep while their WebSockets stay open, so all of this runs on Cloudflare's free tier.
+
+<Figure src="/images/juno/architecture-diagram.webp" alt="Diagram: every device in the van feeds the hub, which talks to the iPhone and Watch over Bluetooth, and to a Cloudflare server over Starlink" width="1289" height="1585" />
+
+When I open Juno away from the van, the server lets the hub know that someone's watching, and it starts sending fresh readings every five seconds. When I close the app it stops. By my math, an hour of watching live uses about half a megabyte, so I don't really have to think about data at all.
+
+The heater works the same way in reverse. I tap a button, it goes through the server to the hub, and the hub sends it to the heater over Bluetooth. Then the hub reads the heater again to make sure it actually did what I asked.
+
+The heater keeps reporting its old state for about three seconds after a command, so the hub checks once a second, for up to eight seconds, before it tells me whether it worked.
+
+<Figure src="/images/juno/heater-command-diagram.webp" alt="Diagram: a heater command goes from the iPhone to the server, the hub and the heater, and the hub reads the heater back before reporting the result" width="1466" height="911" />
+
+One thing I felt strongly about is that **commands never get saved for later**. If the van is offline, the app tells me right away and that's the end of it. I don't want to tap a button, give up on it, and have a gasoline heater fire up three hours later because Starlink reconnected.
+
+## Sharing one Bluetooth connection
+
+Remember that one connection limit? For a while my phone and the hub were both reading the devices, and it caught up with me. If my phone was connected to the battery, the hub couldn't get to it and would report that the battery had gone quiet. Even the battery reading on my watch face was fighting for the same connection.
+
+So I made **the hub the only thing that talks to the devices**, and gave it its own Bluetooth service for the phone and watch to use. The ESP32 can do both at the same time, connecting out to the battery and heater while my phone and watch connect to it. It also means that everything works in the van with no internet at all.
+
+<Figure src="/images/juno/phone-dashboard.webp" alt="The Juno iPhone app, with cards for the battery, solar and heater" width="390" height="844" />
+
+The hub sends **the exact same JSON messages** over Bluetooth that it sends to the server, and I'd really recommend this if you're building something similar. The app has one piece of code that handles a message and it doesn't care how the message got there.
+
+A full snapshot of the van can be too big for one Bluetooth packet, so messages get split into numbered pieces and put back together on the other side. My watch face just reads a tiny 31-byte summary, so it doesn't have to do any of that.
+
+I still wanted to be able to use the manufacturers' apps when I need them, and if the hub sat on the battery and heater connections all day they'd never get in. So it only holds on to them while someone is *actually* looking at Juno, whether that's on the phone, the watch or the wall. The rest of the time it pops in every five minutes, takes a reading and gets out a couple of seconds later.
+
+That left me with one more limit to deal with. I need five connections (battery, heater, phone, watch and the fan once I have it), but Arduino's ESP32 libraries come already compiled with a max of three, so nothing in *my own* code could change it. Luckily this is a common enough problem that [pioarduino](https://github.com/pioarduino/platform-espressif32) can recompile those libraries with your own settings.
+
+I raised the connection limit to five, and the radio's activity limit to seven, since scanning and advertising each take up a slot too.
+
+```ini
+custom_sdkconfig =
+    CONFIG_BT_NIMBLE_MAX_CONNECTIONS=5
+    CONFIG_BT_CTRL_BLE_MAX_ACT=7
+```
+
+It ended up being worth it for more than the connections, because I later used the same settings to move some of the networking and Bluetooth memory out of the chip's small internal RAM, which took it from **45 KB free to 114 KB**.
+
+## Getting every screen to agree
+
+Once the phone, the watch and the wall screen were all showing the same van, I started noticing that they didn't always quite agree. The phone thought the fridge was too warm at 40 °F and the wall screen thought it was 41. The battery was a different color depending on where you looked. At one point my phone was telling me that Starlink had an update pending and the wall screen didn't mention it at all.
+
+There are two reasons this happened, and (of course) both of them are on me. The first is that Juno started out as a phone app. Back then the phone read the devices, so it made sense for the phone to decide what its data *meant*.
+
+When I added the hub, it needed to make those same decisions for its own screen and alerts, but the phone never stopped making them. Which brings me to the second reason; I was relying heavily on AI to write the code without proper planning. 
+
+None of that is hard to fix, but I didn't want to keep fixing everything in three places. So all of it moved to the hub, and this time (and from here on out) I planned it out first.
+
+Before changing any more code, I had the AI go through the apps and list every decision that was being made in the wrong place, why it was a problem and how to fix it. It came back with 11 things, and we worked through them in order.
+
+Now the hub is **the single source of truth**, and it does a lot more than pass along sensor data. It owns all of the logic: the thresholds, the calculated values like how much time is left on the battery, and when a reading is too stale to trust. It also raises and clears problems, writes the exact wording of each warning, and decides which ones are worth a notification.
+
+The phone and the watch just show what they're told. Settings live there too, so if I change something on my phone it changes on the wall.
+
+I did the same thing with the design. All of the colors live in one file that generates the Swift theme for the app and the C++ theme for the hub. I can't use Apple's fonts or icons on the hub, so it uses Nunito and Lucide, which are close enough that it all feels like the same product.
+
+<Figure src="/images/juno/hub-dashboard.webp" alt="The hub's dashboard, with a card for each device in the van" width="1600" height="960" />
+
+## Making the touchscreen fast
+
+I (typically) write frontend code for a living and have a degree in UX design, so a slow UI for me is unforgivable.
+
+On the web, the browser takes care of the hard parts of drawing for me. I change something, and it works out what to repaint and swaps it in when it's ready. The hub doesn't have a browser. It has LVGL, a graphics library for small devices, and a chip that has to work out all 384,000 (I did the math 💁‍♂️) pixels itself while it's also keeping up with Bluetooth and Wi-Fi.
+
+I found out how much I'd been taking for granted as soon as I got the first version running, because the whole screen flickered about once a second. LVGL was drawing straight into the same memory the display was reading from, so I was watching every tile get erased and redrawn.
+
+The fix was to do what a browser does, which is draw everything off screen and only copy it over once it's finished.
+
+That got rid of the flicker, but opening a page still took about 300 ms, and you could see it paint from top to bottom. If this was a website I'd open the performance tab and see where the time was going, so I built a small version of that for the hub: a profiler, plus a stress test that redraws the entire screen ten times a second.
+
+Then I tried one change at a time and measured each one. Most of my ideas made no difference at all, and what finally did was something *I hadn't written*.
+
+The framework's default settings are meant for the smallest ESP32s, so everything was compiled to save space and the fonts were being read out of slow flash memory. This board has plenty of room, so I compiled for speed instead, moved the code and fonts into faster memory, and **pages drew 25% faster**.
+
+The problem is that *25% faster than slow is still slow*, and I was running out of ways to speed up the drawing. So I started looking at how to *avoid* it, which is the same thing I'd do with an expensive render in React.
+
+The display can hold three full screens in memory, and I realized I could use them as a cache and keep pages in there that were already drawn. Now when I tap a button, the hub just tells the display to show a different one. That takes **about 25 ms**, and it finally feels the way I wanted it to.
+
+<Figure src="/videos/juno-touchscreen.mp4" poster="/videos/juno-touchscreen.jpg" alt="Tapping through the notification settings on the hub in the van, with the screen changing right away" width="1400" height="1076" />
+
+The other half of feeling fast is what happens after you tap something. I mentioned that the heater takes about three seconds to report a change, and no amount of profiling is going to fix that.
+
+So I borrowed another one from the web and made the controls *optimistic*. When I turn on the heater or change the temperature, the screen shows the new value immediately and the command goes out in the background.
+
+If I tap the temperature up five times, the hub waits a second and a half after the last tap and sends it as one command. Once the hub has read the heater back, **whatever the heater says wins**.
+
+- If it did what I asked, nothing on the screen changes.
+- If it didn't, the control rolls back to the real value with a short note about why.
+
+An optimistic UI is only a good idea if it's quick to admit when it was wrong, and that goes double when it's controlling a gasoline heater. The phone app works the same way.
+
+<Figure src="/images/juno/hub-heater.webp" alt="The heater page on the hub, with controls for power, mode and temperature" width="1600" height="960" />
+
+## Leveling the van
+
+This is the newest feature, and (for now) its the one I'm most excited about. If you've ever slept in a van that isn't level, you already know why.
+
+The accelerometer knows which way the van is leaning, but "you're tilted 1.3 degrees" isn't very helpful when you're standing outside with a stack of leveling blocks. What I actually want to know is **how many blocks go under which tire**.
+
+So the Level page shows which way the bed is leaning, a bubble level, and the number of blocks to put under each tire. The hub tries every combination up to six blocks high and makes sure that all four tires still have weight on them.
+
+```cpp
+// df = driver front, dr = driver rear, pf = passenger front, pr = passenger rear
+for (int df = 0; df < n; df++)
+    for (int dr = 0; dr < n; dr++)
+        for (int pf = 0; pf < n; pf++)
+            for (int pr = 0; pr < n; pr++) {
+                // Skip anything that would lift a tire off the ground
+                if (abs((df + pr) - (dr + pf)) > maxTwist) continue;
+                // If every tire is raised, fewer blocks can do the same thing
+                if (std::min({df, dr, pf, pr}) > 0) continue;
+                // ...work out the lean, and keep the best one so far
+            }
+```
+
+There's one loop for each tire, and each one counts from no blocks up to a stack of six. That's 2,401 combinations, but most of them can be skipped right away.
+
+The first `if` compares the two diagonals. A van is pretty stiff, so if one pair of opposite corners is a lot higher than the other, it ends up rocking on two tires like a wobbly table. The second one skips anything with blocks under all four tires, since you could take one out from under each and the van would lean exactly the same. That leaves 253.
+
+For everything that's left, the hub works out how the bed would be leaning and keeps the flattest one. If two of them are equally flat, it goes with the one that uses fewer blocks.
+
+If whole blocks can't get it perfect, it leaves the head of the bed slightly up, because nobody wants to sleep with their feet higher than their head.
+
+<Figure src="/images/juno/hub-level.webp" alt="The Level page: how the bed is leaning, a bubble level, and two blocks to stack under one tire" width="1600" height="960" />
+
+The hard part was *people*. A van moves when you walk around in it, so the page would say it was level, then change its mind as soon as someone walked to the bed. I needed to know how much of a change was a person and how much was a block.
+
+Instead of guessing at a number, I worked it out from the van's spring rates and axle weights. The first answer said that a person tilts the van as much as a block does, which was obviously wrong, and it turned out the specs I'd found online were bad.
+
+With better numbers, a block under a front tire moves the van **about twice as much as a person does**. That's enough of a difference for "Level" to stay put while I'm walking around but still notice when I drive off a block.
+
+Then I used it for real and found out that the sensor sits about 7 degrees crooked on the wall. I was able to work that out from the hub's own readings while driving off my blocks, and now it corrects for it.
+
+## Adding notifications
+
+Finally, one of the main reasons I built this whole thing. When I leave the van, there's a good chance my dog is in it. I want to know if it's getting too hot or too cold in there, and I want to know right away, not *whenever I happen to open the app*. And yes, I know, the heater and fan have auto modes and thermostats, but I always worry that something might have gone wrong. 
+
+I also know myself, and if an app sends me too many notifications I'll start ignoring all of them. So before I wrote any code I wrote down how these should work.
+
+- I only get one if it's something I'd want to know right then.
+- **Each problem gets one notification**, and when the problem goes away that same notification updates instead of sending me another one.
+- And it has to tell me what's actually going on, like "Fridge warm: 42.1 °F for 30 min".
+
+There are quite a few of them now. The van being too hot or too cold, a low battery, a warm fridge, very poor air quality, low propane, any heater fault (carbon monoxide being the big one), and some less urgent ones, like the battery not getting a full charge in three days. The important ones break through Focus mode, and I can turn any of them off from my phone or the wall.
+
+<Figure src="/images/juno/hub-notifications.webp" alt="The hub's notification settings, with a switch for each one" width="1600" height="960" />
+
+The hub looks for problems every five seconds and the server sends them out through Apple's push service. I wasn't sure a Cloudflare Worker could even do that. Apple requires HTTP/2, and every forum post I found seemed to contradict the last one.
+
+So I deployed a tiny test to find out for myself, and it worked. I had the rest of it built before Apple even approved my developer account. (gotta love the $100/year fee to use notifications)
+
+A push needs internet, which is why Starlink stays on if I'm leaving the dog.
+
+If it's off and I'm close by, the hub sends the notification to my phone over Bluetooth instead. iOS is pretty strict about what an app can do with Bluetooth in the background, and it stops working completely if I force quit the app, so I only think of that as a backup.
+
+## Making sure I can rely on it
+
+My biggest worry with all of this was finding out seven days into a trip that something doesn't work. Having AI write so much of the code made that worry bigger. The code it writes almost always looks right, and C++ firmware isn't something I can skim and spot what's off the way I can with TypeScript/Golang.
+
+It can also change a lot of code very quickly, which means it can *break* a lot of code very quickly. So if I wasn't going to catch every mistake by reading, I needed something else that would, and that's what the tests are for.
+
+The most important decision was **keeping the hub's logic separate from the hardware**. Everything that makes a decision is plain C++ that runs on my Mac, so there's no flashing a board and waiting to see what happens. There are 94 tests for the hub alone, and the AI runs them after every change and finds out right away if it broke something.
+
+The code that reads the devices gets tested against **real data I captured from the van**. That part matters with AI, because if it misunderstands how a device works, it'll happily write a test with the same misunderstanding in it. Real data doesn't care what either of us assumed.
+
+Time was the harder thing to test, since I can't leave the hub on my desk for two months to see how it holds up. Instead, **the tests run it on a fake clock**. It gets through 60 days in seconds and checks that it's using exactly the same amount of memory on day 60 as it was on day 2.
+
+```cpp
+for (Millis t = 5 * kSecond; t <= 60 * kDay; t += 5 * kSecond) {
+    const bool starlinkOn = (t / (6 * kHour)) % 2 == 1;  // on and off every 6 hours
+    const bool fridgeHeard = (t / kDay) % 10 != 3;  // drops out on some days
+    // ...run the hub's logic for five more seconds
+}
+TEST_ASSERT_EQUAL_INT64(baseline, liveBytes.load());
+```
+
+That caught a real bug too. The chip's built in millisecond counter rolls over after about 49 days, which would have scrambled all of my history, and I doubt that either of us would have found it by reading the code.
+
+The last guardrail is on the hub itself, for whatever gets past the rest. Updates install over the air, and if a new version doesn't start up properly the hub goes back to the old one by itself. There's also a watchdog that restarts it if it ever gets stuck.
+
+Of course, as it goes, the van still found plenty of things that my tests didn't.
+
+### The 5:50 AM crash
+
+One morning the hub crashed at 5:50 while it was offline, and it took its logs down with it. I had a suspect, but the older logs pretty much cleared it. Then I found out that the chip had been saving a full crash report to its flash memory the entire time, and I'd just never read it. 🤦‍♂️
+
+The report pointed at the exact line of code. The hub was deleting a Bluetooth reading while another task was still using it. That kind of bug can take weeks to show up again on its own, so I wrote a stress test to force it, and **it crashed the same way in 17 seconds**.
+
+With the fix in, it ran a thousand rounds without a problem.
+
+Now the hub reads its own crash reports, sends me a notification and tells me *which line* caused it. Its history, logs and clock all survive a restart too, so I don't lose the hours leading up to a crash, which are the ones I actually need.
+
+<Figure src="/images/juno/crash-report.png" alt="A decoded crash report in the terminal: when it happened, the firmware version, and the file and line for each step" width="2136" height="534" />
+
+### The invisible hub
+
+This one is only a day old. With Wi-Fi off, my phone couldn't find the hub at all. The hub was running fine and my Mac could connect to it by name, so I had a couple of theories, and both of them were wrong.
+
+What finally got me there was running the exact same search the app does from my Mac. The hub was broadcasting its name, but not the ID that the app looks for.
+
+It was a bug in the Bluetooth library. If a phone drops off in the middle of connecting, the library rebuilds the broadcast from its own saved copy, and in my case that copy was empty. It had been like that since the very first build, and it never logged a thing.
+
+I wrote a test that failed the same way, fixed it, and now there's a permanent check that runs the app's search against the real hub.
+
+If there's a theme to all of these, it's that **my first guess was usually wrong**. Measuring the thing got me to the answer a lot faster than thinking about it did.
+
+## Working with AI
+
+{/*
+  TODO (Justin): correct anything here that isn't how it went, and name the
+  tool if you want to.
+*/}
+
+I used an AI coding agent for this whole project and I'm not going to hide it. It wrote the code. I decided what to build and how it should work, approved the designs, soldered the hardware and tested everything.
+
+I write application level software for a living. I don't write C++ firmware at work, and I definitely don't spend my days reading the source code of a Bluetooth library.
+
+That's where it helped the most. It would go read through the library or the build system and come back with what was actually happening, instead of what the docs said *should* be happening. The fridge sensor, the crash and the invisible hub were all solved that way.
+
+It also got plenty of things wrong. It built things with 0 UX concern like using the raw CO₂ number in parts per million, which means nothing at a glance. So now there's a rule that no UI gets built until I've approved a design. The garbled fonts turned into a rule about checking the real screen.
+
+Then there was an untested change to the tilt sensor that zeroed out every reading, and that one turned into a rule to check the live hub after every hardware change.
+
+That's pretty much how it went the whole way through. Something goes wrong, we fix it, find out how it got there without tests catching it, and it becomes a rule so that it doesn't happen again. ARB-TDD (AI Rule Based and Test Driven Development)
+
+If you want to try something like this with AI, my advice is to **stay the one making the decisions**. It's really good at the *how*. The *what* and the *why* are still on you.
+
+## What's next
+
+The MaxxAir fan is next, as soon as I can get my hands on the right hardware. It'll run custom firmware so that Juno can control it just like the heater, and the hub already has a Bluetooth connection saved for it. Between the fan and the heater, I'll be able to keep the van comfortable for the dog from anywhere.
+
+I'd also like to correct the CO₂ sensor for altitude, since it reads wrong up in the mountains. The heater already knows its altitude, so I can just use that.
+
+Is it ever going to be done? Probably not. But I use it every day, and its a lot of fun.
+
+All of the code is [on GitHub](https://github.com/jpwallace22/juno). If you're building something like this, or you just wanna talk vans, feel free to reach out.
+
+Cheers
