@@ -22,8 +22,8 @@ const BlogIndex = () => (
       bgColor="purple-900"
       designAccent="md"
       image={{
-        url: "/images/1668971669-reactworkflow-1.webp",
-        alt: "React Icon over the Mac Terminal",
+        url: "/images/blog-header.webp",
+        alt: "Raw sensor data in a terminal, next to the iPhone app that displays it",
         width: 700,
         height: 700,
       }}
