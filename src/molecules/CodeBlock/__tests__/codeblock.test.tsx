@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react"
+import { act, render } from "@testing-library/react"
 import { axe, toHaveNoViolations } from "jest-axe"
 import CodeBlock from "../"
 
@@ -30,6 +30,15 @@ describe("CodeBlock component", () => {
     copyButton.click()
     expect(writeText).toHaveBeenCalledWith(node.code)
     writeText.mockRestore()
+  })
+
+  test("does not block copying text elsewhere on the page", () => {
+    render(<CodeBlock code={node.code} language={node.language} />)
+    const event = new Event("copy", { bubbles: true, cancelable: true })
+    act(() => {
+      document.body.dispatchEvent(event)
+    })
+    expect(event.defaultPrevented).toBe(false)
   })
 
   it("renders without accessibility violations", async () => {

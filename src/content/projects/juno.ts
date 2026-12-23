@@ -1,11 +1,14 @@
 import { defineProject, type Image, mdx } from "src/content/schema"
 
 /**
- * PLACEHOLDER IMAGES. Nothing for Juno has been captured yet, and where new
- * images will be hosted is still undecided, so every image below is an inline
- * SVG labelled "PLACEHOLDER". next/image serves data: URLs unoptimized, so no
- * image config is needed. Replace each one once the real asset exists
- * (capture list: juno/docs/PORTFOLIO.md, "Screens and assets to capture").
+ * PLACEHOLDER IMAGES. Every switchback image below is an inline SVG labelled
+ * "PLACEHOLDER" until the real asset exists. next/image serves data: URLs
+ * unoptimized, so no image config is needed. Sources: van photos, device
+ * screenshots, and the Juno design canvas (hub screen, phone and watch
+ * mockups). Anything that moves is an .mp4 (Image.url + poster), never a GIF.
+ *
+ * Before swapping in a real asset, check it hides the server URL and tokens,
+ * device IDs and Bluetooth addresses, the van's location and Wi-Fi names.
  */
 const placeholder = (label: string, width: number, height: number): Image => {
   const fontSize = Math.round(Math.min(width, height) / 12)
@@ -20,38 +23,49 @@ const placeholder = (label: string, width: number, height: number): Image => {
 
 export default defineProject({
   slug: "juno",
-  // Unpublished until the real images exist. Remove to publish.
+  // Unpublished until the real images exist, and until the write-up it links
+  // to is published too. Remove to publish.
   draft: true,
   title: "Juno",
-  subtitle: "My personal van OS",
-  heading: "One app for every device in my van",
+  subtitle: "iOS, watchOS, ESP32 and Cloudflare",
+  heading: "One system for every device in my van",
   excerpt: mdx`
-    An iPhone app, an Apple Watch app, an ESP32 hub and a Cloudflare server that read and control every device in my camper van, whether I'm standing right next to it or nowhere near it. Hardware, firmware, backend and apps, all mine.
+    An iPhone app, an Apple Watch app, push notifications, and an ESP32 hub with a touchscreen on the van wall, all reading and controlling every device in my camper van, whether I'm inside it or hundreds of miles away. Hardware, firmware, backend and apps, all mine.
   `,
   body: mdx`
-    **Problem**: Six devices in my van, six different apps. Want to check the battery? Battery app. Fridge? Different app. Heater? Different app, and it only takes **ONE** Bluetooth connection at a time, so whatever else is connected loses. Oh, and none of them work unless you're standing next to the van.
+    **Problem**: Six devices in my van, six different apps. Want to check the battery? Battery app. Fridge? Different app. Heater? Different app, and it only takes **ONE** Bluetooth connection at a time, so whatever else is connected loses. None of them work unless you're standing next to the van, and none of them tell you when something goes wrong.
 
-    **Solution**: Build my own. One app that speaks every device's protocol directly, plus a little ESP32 hub that lives in the van and keeps watch around the clock. When I'm away, I flip Starlink on and the whole van streams to my phone through a tiny serverless backend (heater controls included).
+    **Solution**: A hub that lives in the van and speaks every device's protocol. It reads everything around the clock, keeps the history, decides what's worth a notification, and shows it all on a 7″ screen on the wall. The iPhone and Apple Watch talk to the hub over Bluetooth in the van and through a small Cloudflare backend from anywhere, whenever Starlink is on. Heater controls included.
 
-    <div><BtnGroup><Btn variant="contained" label="Repository" url="https://github.com/jpwallace22/juno" startIcon="" endIcon="github" /></BtnGroup></div>
+    <div><BtnGroup><Btn variant="contained" label="Repository" url="https://github.com/jpwallace22/juno" startIcon="" endIcon="github" /><Btn variant="outlined" label="Full Writeup" url="/blog/everything-in-my-van-talks-to-me-now" startIcon="" endIcon="" /></BtnGroup></div>
   `,
   extraInformation: mdx`
     ### Key Points
 
-    - Six devices, five makers, **zero official SDKs**
+    - Six devices from six makers, and **not one SDK** between them
 
-    - iPhone app, Apple Watch app and complication, ESP32-S3 firmware, and a Cloudflare backend. One project, four platforms.
+    - iPhone app, Apple Watch app and complication, push notifications, ESP32-S3 firmware with its own touchscreen UI, and a Cloudflare backend
 
-    - About 10,000 lines of Swift, C++, TypeScript, and Go
+    - About 18,000 lines of Swift, C++, TypeScript and Go, tests included
 
-    - The backend runs entirely on Cloudflare's free tier
+    - The hub is the single source of truth, so the phone, the watch and the wall screen can never disagree
 
-    - The app and the hub decode the same captured bytes in their tests, so they can't drift apart
+    - Weeks of the hub's running are tested on my Mac in seconds, against a simulated clock
 
-    - 100% designed and built by yours truly, and I use it in my van every day
+    - Built with an AI pair programmer, and in use in my van every day
   `,
-  // PLACEHOLDER: banner (PORTFOLIO.md capture list: dashboard, or the hub in the van)
-  bannerImage: placeholder("Juno banner", 1200, 660),
+  bannerImage: {
+    url: "/images/juno/juno-banner.webp",
+    alt: "The Juno app icon, a white camper van on yellow, with the app's heater card on top of it",
+    width: 2004,
+    height: 1100,
+  },
+  cardImage: {
+    url: "/images/juno/juno-card.webp",
+    alt: "The Juno app icon: an illustrated white camper van on a yellow background",
+    width: 2004,
+    height: 1100,
+  },
   techStack: [
     {
       title: "Swift",
@@ -112,18 +126,42 @@ export default defineProject({
     {
       heading: "Six apps, one screen",
       headingAs: "h3",
-      // PLACEHOLDER: dashboard (phone), light and dark
-      image: placeholder("Dashboard (phone)", 1200, 800),
+      // PLACEHOLDER: phone dashboard, light and dark (screenshot)
+      image: placeholder("Phone dashboard", 1200, 800),
       bgColor: "",
       body: mdx`
-        Battery, solar, heater, propane, fridge and Starlink each get a card with a live reading and a detail view. At the van, my phone talks to every device directly over Bluetooth. No hub, no internet, no app hopping.
+        Battery, solar, heater, propane, fridge, Starlink and the air inside the van each get a card with a live reading, a 24-hour sparkline and a detail view. One app instead of six, and it knows which ones need my attention.
+      `,
+    },
+    {
+      heading: "A screen on the van wall",
+      headingAs: "h3",
+      // PLACEHOLDER: the wall screen (photo), or an .mp4 of a tap opening a page
+      image: placeholder("The wall screen (video: a tap opens a page)", 1200, 800),
+      bgColor: "",
+      body: mdx`
+        The hub itself is a 7″ ESP32-S3 touchscreen, with a CO₂ sensor and an accelerometer I soldered onto its I2C bus. Pages open in about 25 ms: the panel holds three full frame buffers, so I use them as a page cache and a tap just tells it which one to show.
+
+        It shares one design system with the phone app. A single tokens file generates the Swift colours and the C++ theme, so both look like the same product.
+      `,
+    },
+    {
+      heading: "One source of truth",
+      headingAs: "h3",
+      // PLACEHOLDER: architecture diagram (devices → hub → phone, watch, wall screen, server)
+      image: placeholder("Architecture diagram", 1200, 800),
+      bgColor: "",
+      body: mdx`
+        The hub owns everything: the device connections, the history, the settings, and every judgement call, like whether the fridge is too warm or a reading is stale. The phone, watch and wall screen just show what it says.
+
+        In the van, the apps talk to the hub over its own Bluetooth service. Away from it, the same messages come through the server. Nothing downstream knows the difference.
       `,
     },
     {
       heading: "Talking to devices nobody documented",
       headingAs: "h3",
-      // PLACEHOLDER: probe or hub console in a terminal
-      image: placeholder("Probe / hub console in a terminal", 1200, 800),
+      // PLACEHOLDER: a protocol frame diagram, or the Go probe in a terminal
+      image: placeholder("Protocol frame / probe in a terminal", 1200, 800),
       bgColor: "",
       body: mdx`
         Not one of these devices came with an SDK, so I got to play detective.
@@ -132,45 +170,35 @@ export default defineProject({
 
         - **Redodo battery:** a binary protocol, checked byte by byte against the official app with a Go probe I wrote.
 
-        - **Velit heater:** one hobbyist source on the internet, then a LOT of verifying on the real thing.
+        - **Velit heater:** one hobbyist source on the internet, then a LOT of verifying on the real thing, down to holding a thermometer next to it.
 
-        - **Starlink:** the dish's local gRPC-Web API, decoded by hand. No protobuf library.
+        - **Starlink:** the dish's local gRPC-Web API, with field numbers read from the dish itself and decoded by hand. No protobuf library.
 
         - **Propane and fridge:** they just broadcast. Easy peasy.
       `,
     },
     {
-      heading: "The van reports in (even when I'm not there)",
-      headingAs: "h3",
-      // PLACEHOLDER: the hub in the van (dev board now; the 7" touchscreen later)
-      image: placeholder("The hub in the van", 1200, 800),
-      bgColor: "",
-      body: mdx`
-        An ESP32-S3 listens to everything around the clock, keeps a week of per-minute history, and fires alerts when the battery runs low, the fridge warms up, or a device goes quiet. Starlink is off most of the time to save power, so the hub is **built to be offline** and simply catches up when it's back.
-
-        Fun fact: early on it kept yelling that the battery had gone silent. It hadn't. My phone was just the one connected to it. 🤦🏼‍♂️ Juno knows the difference now.
-      `,
-    },
-    {
       heading: "Heater on, from anywhere",
       headingAs: "h3",
-      // PLACEHOLDER: heater sheet, and a GIF of remote turn-on
-      image: placeholder("GIF: remote heater turn-on", 1200, 800),
+      // PLACEHOLDER: heater page (screenshot), or an .mp4 of a remote turn-on
+      image: placeholder("Heater page (video: remote turn-on)", 1200, 800),
       bgColor: "",
       body: mdx`
-        One tap and the command goes app → server → hub → heater, then the hub reads the state back to make sure it actually happened.
+        When Starlink is on, one tap goes app → server → hub → heater, and the hub reads the state back to make sure it actually happened.
 
         The gotcha? The heater keeps reporting its OLD state for about 3 seconds after a command. So the hub waits it out and polls until the change shows up.
       `,
     },
     {
-      heading: "Live, but only when I'm looking",
+      heading: "It tells me when something's wrong",
       headingAs: "h3",
-      // PLACEHOLDER: remote mode, globe icon, card going live
-      image: placeholder("GIF: card switching to live", 1200, 800),
+      // PLACEHOLDER: a notification on the lock screen, plus notification settings
+      image: placeholder("Notification on the lock screen", 1200, 800),
       bgColor: "",
       body: mdx`
-        Streaming everything all the time would chew through Starlink data and the free tier. So away from the van the app grabs a cheap snapshot once a minute, and the second I open a card it upgrades to a live WebSocket stream. Nobody watching? The hub stops streaming.
+        Battery low, fridge warm, heater fault, a device gone quiet: the hub decides, and the phone gets a push notification through Apple's push service, sent from a Cloudflare Worker. One notification per problem, updated when it clears, never sent twice.
+
+        Starlink off? The hub hands the notification to my phone over Bluetooth instead, and the server skips it once it's back.
       `,
     },
     {
@@ -180,25 +208,32 @@ export default defineProject({
       image: placeholder("Watch app + complication", 1200, 800),
       bgColor: "",
       body: mdx`
-        The battery level lives right on my watch face, refreshed by background Bluetooth reads. Everything else (yes, the heater too) is a tap away in the watch app.
+        The battery level lives right on my watch face, read from a 31-byte summary the hub publishes over Bluetooth. Everything else (yes, the heater too) is a tap away in the watch app.
       `,
     },
     {
       heading: "Built not to strand me",
       headingAs: "h3",
-      // PLACEHOLDER: hub sheet (connection, memory, signal, firmware, alerts)
-      image: placeholder("Hub sheet", 1200, 800),
+      // PLACEHOLDER: hub console in a terminal, or the 60-day memory test output
+      image: placeholder("Hub console / memory test", 1200, 800),
       bgColor: "",
       body: mdx`
-        **I don't want to find out 7 days into a trip that it doesn't work.** So the hub's core logic runs on my Mac against a simulated clock, which tests weeks of running in seconds, with a counting allocator to catch memory leaks.
+        **I don't want to find out 7 days into a trip that it doesn't work.** So the hub's core logic runs on my Mac against a simulated clock: two months of running in seconds, with a counting allocator watching memory the whole way.
 
-        On the real hardware there's a watchdog, and over-the-air updates **roll themselves back** if a new build can't prove itself. A Hub sheet in the app shows memory, signal and firmware at a glance.
+        On the real hardware there's a watchdog, over-the-air updates that **roll themselves back** if a new build can't prove itself, and logs shipped to the server, so "what happened at 2:49 yesterday?" has an answer.
       `,
     },
   ],
   seo: {
     title: "Juno",
     description:
-      "My personal van OS: iPhone, Apple Watch, an ESP32 hub and a Cloudflare backend that read and control every device in my camper van, from anywhere.",
+      "My personal van OS: an iPhone app, an Apple Watch app, push notifications, an ESP32 touchscreen hub and a Cloudflare backend that read and control every device in my camper van.",
+    // The banner is transparent; link previews need a solid background.
+    image: {
+      url: "/images/juno/juno-header.jpg",
+      alt: "The Juno app icon: an illustrated white camper van on a yellow background",
+      width: 2400,
+      height: 1260,
+    },
   },
 })

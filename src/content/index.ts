@@ -7,12 +7,15 @@
  *
  * Reading time and headings are derived from the body rather than stored, so
  * they cannot drift when the prose is edited.
+ *
+ * `drafts` includes unpublished records. Pages pass `await showDrafts()`; left
+ * out, it is the build's default, which is what the sitemap and feed want.
  */
 import fs from "node:fs"
 import path from "node:path"
 import YAML from "yaml"
 import { convertToKebabCase } from "@utils/toKebabCase"
-import { allProjects, featuredProjects, isPublished } from "src/content/projects"
+import { getAll, getFeatured, isVisible } from "src/content/projects"
 import type { BlogCard, BlogPost, Heading, Project, ProjectCard } from "src/content/schema"
 
 const blogDir = path.join(process.cwd(), "src/content/blog")
@@ -99,13 +102,13 @@ const parse = (slug: string): { data: Frontmatter; body: string } => {
   return { data: YAML.parse(match[1]) as Frontmatter, body: source.slice(match[0].length) }
 }
 
-/** Every post with a page: drafts are left out of production builds. */
-const blogSlugs = () =>
+/** Every post with a page. */
+const blogSlugs = (drafts?: boolean) =>
   fs
     .readdirSync(blogDir)
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => file.replace(/\.mdx$/, ""))
-    .filter((slug) => isPublished(parse(slug).data))
+    .filter((slug) => isVisible(parse(slug).data, drafts))
 
 const post = (slug: string): BlogPost => {
   const { data, body } = parse(slug)
@@ -122,14 +125,14 @@ const post = (slug: string): BlogPost => {
 }
 
 /** Newest first. */
-export const getBlogPosts = (): BlogCard[] =>
-  blogSlugs()
+export const getBlogPosts = (drafts?: boolean): BlogCard[] =>
+  blogSlugs(drafts)
     .map(post)
     .sort((a, b) => b.publishDate.localeCompare(a.publishDate))
     .map(({ body: _body, headings: _headings, ...card }) => card)
 
-export const getBlogPost = (slug?: string): BlogPost | undefined =>
-  slug && blogSlugs().includes(slug) ? post(slug) : undefined
+export const getBlogPost = (slug?: string, drafts?: boolean): BlogPost | undefined =>
+  slug && blogSlugs(drafts).includes(slug) ? post(slug) : undefined
 
 export const getBlogSlugs = () => blogSlugs()
 
@@ -147,10 +150,10 @@ export const getFeaturedBlogPosts = (): BlogCard[] =>
 
 /* ----------------------------------------------------------- projects ---- */
 
-export const getProject = (slug?: string): Project | undefined =>
-  allProjects.find((project) => project.slug === slug)
+export const getProject = (slug?: string, drafts?: boolean): Project | undefined =>
+  getAll(drafts).find((project) => project.slug === slug)
 
-export const getProjectSlugs = () => allProjects.map(({ slug }) => slug)
+export const getProjectSlugs = () => getAll().map(({ slug }) => slug)
 
 const toCard = ({
   slug,
@@ -159,24 +162,27 @@ const toCard = ({
   excerpt,
   techStack,
   bannerImage,
+  cardImage,
 }: Project): ProjectCard => ({
   slug,
   title,
   subtitle,
   excerpt,
   techStack,
-  bannerImage,
+  bannerImage: cardImage ?? bannerImage,
 })
 
-export const getFeaturedProjects = (): ProjectCard[] => featuredProjects.map(toCard)
+export const getFeaturedProjects = (drafts?: boolean): ProjectCard[] =>
+  getFeatured(drafts).map(toCard)
 
 /** Everything with a page, for the projects index and the sitemap. */
-export const getAllProjectCards = (): ProjectCard[] => allProjects.map(toCard)
+export const getAllProjectCards = (drafts?: boolean): ProjectCard[] => getAll(drafts).map(toCard)
 
 /** The next project in the featured order, or nothing at the end of the list. */
-export const getNextProject = (slug: string): ProjectCard | undefined => {
+export const getNextProject = (slug: string, drafts?: boolean): ProjectCard | undefined => {
+  const projects = getFeatured(drafts)
   // A project that is not featured has no position, so it falls through to the
   // first of the list rather than showing nothing.
-  const next = featuredProjects[featuredProjects.findIndex((p) => p.slug === slug) + 1]
+  const next = projects[projects.findIndex((p) => p.slug === slug) + 1]
   return next && toCard(next)
 }

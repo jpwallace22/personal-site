@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority"
 import Image from "next/image"
 import { twMerge } from "tailwind-merge"
+import EmailLink from "@molecules/EmailLink"
 import Link from "@molecules/Link"
 import Section from "@molecules/Section"
 import Socials from "@molecules/Socials"
@@ -47,10 +48,10 @@ const Footer = async ({ full }: { full?: boolean }) => {
           className="self-center md:self-start"
         />
         <div className="pt-4 text-center md:text-left">
-          <Link href="https://calendly.com/jpwallace22">
+          <EmailLink>
             <p className="eyebrow">Well, what are you waiting for?</p>
             <h2 className={link()}>Let&apos;s Chat</h2>
-          </Link>
+          </EmailLink>
           <Socials size="md" className="justify-center md:justify-start" />
         </div>
       </div>

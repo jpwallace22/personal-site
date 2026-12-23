@@ -1,0 +1,19 @@
+flowchart TB
+  subgraph VAN["In the van"]
+    direction TB
+    GATT["Battery<br/>Heater"]
+    ADV["Solar · Propane<br/>Fridge"]
+    DISH["Starlink"]
+    I2C["CO₂ sensor<br/>Accelerometer"]
+    HUB["<b>Hub</b><br/>ESP32-S3 + 7″ touchscreen<br/>logic · history · problems"]
+    NEAR["iPhone · Watch"]
+  end
+  SRV["<b>Server</b><br/>Cloudflare Worker + Durable Object"]
+  AWAY["iPhone · Watch<br/>anywhere"]
+  GATT <-->|"Bluetooth<br/>connection"| HUB
+  ADV -->|"Bluetooth<br/>broadcasts"| HUB
+  DISH -->|"gRPC over<br/>Wi-Fi"| HUB
+  I2C -->|"I2C"| HUB
+  HUB <-->|"Bluetooth"| NEAR
+  HUB <-->|"WebSocket<br/>over Starlink"| SRV
+  SRV <-->|"live data · commands<br/>push notifications"| AWAY

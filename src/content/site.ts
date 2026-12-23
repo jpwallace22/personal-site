@@ -30,7 +30,6 @@ export const socialProfiles = [
   { social: "github", link: "https://www.github.com/jpwallace22" },
   { social: "linkedIn", link: "https://www.linkedin.com/in/thejustinwallace" },
   { social: "instagram", link: "https://www.instagram.com/van.surf.climb" },
-  { social: "threads", link: "https://www.threads.net/@thejustinwallace" },
 ] as const
 
 /** The logo used in the nav and footer. */

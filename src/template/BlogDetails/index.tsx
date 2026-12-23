@@ -8,6 +8,7 @@ import BlogHero from "@components/BlogHero"
 import Markdown from "@components/Markdown"
 import { getBlogPost } from "src/content"
 import { BlogContextProvider } from "src/contexts/BlogContext"
+import { showDrafts } from "src/drafts/showDrafts"
 import TableOfContents from "src/template/BlogDetails/TableOfContents"
 
 const ScrollPercentageBar = dynamic(() => import("@components/ScrollPercentageBar"))
@@ -17,7 +18,7 @@ interface BlogPostProps {
 }
 
 const BlogPost: FC<BlogPostProps> = async ({ slug }) => {
-  const templateBlogPost = getBlogPost(slug)
+  const templateBlogPost = getBlogPost(slug, await showDrafts())
   if (!templateBlogPost || !slug) {
     return notFound()
   }

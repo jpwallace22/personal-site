@@ -26,6 +26,13 @@ export default defineProject({
     width: 570,
     height: 300,
   },
+  // The banner with transparent space around it, so it doesn't fill the card.
+  cardImage: {
+    url: "/images/octoai-platform-card.webp",
+    alt: "OctoAI Image Gen",
+    width: 750,
+    height: 395,
+  },
   techStack: [
     {
       title: "Tailwind",

@@ -22,8 +22,9 @@ const useCopyToClipboard = (): [CopiedValue, CopyFn] => {
     }
   }
 
-  const handleCopy = (e: ClipboardEvent) => {
-    e.preventDefault()
+  // Only tracks what was copied, so "Copied" resets. Never cancel the event:
+  // this listens on the whole document, so that would block all copying.
+  const handleCopy = () => {
     const selection = document.getSelection()
     if (selection) {
       setClipboard(selection.toString())
